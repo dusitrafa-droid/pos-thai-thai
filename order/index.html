@@ -69,6 +69,15 @@ main{padding:6px 12px calc(110px + env(safe-area-inset-bottom));display:grid;gri
 .ln .l small{display:block;color:var(--mut)}
 .ln .stp button{width:36px;height:36px;font-size:19px}
 .ln .p{min-width:76px;text-align:right;font-weight:600}
+.fl{display:block;margin-top:12px}
+.fl span{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+.fl input,.fl select{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;background:var(--bg);color:var(--ink)}
+.fl input.bad{border-color:var(--red)}
+.warn{margin-top:14px;padding:10px 12px;border-radius:12px;background:light-dark(#fff4d6,#3a2f10);border:1px solid var(--gold);font-size:14.5px}
+.warn b{display:block;font-family:Prompt,sans-serif;font-weight:600;margin-bottom:2px}
+.warn span{display:block}
+.warn label{display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600}
+.warn input{width:22px;height:22px;accent-color:var(--g)}
 textarea{width:100%;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;background:var(--bg);color:var(--ink);min-height:64px}
 .sum{display:flex;justify-content:space-between;margin-top:12px;font-family:Prompt,sans-serif;font-size:19px}
 .hint{color:var(--mut);font-size:13.5px;margin-top:8px}
@@ -120,6 +129,12 @@ textarea{width:100%;margin-top:12px;border:1px solid var(--line);border-radius:1
   <h2 id="cT"></h2>
   <div id="cL"></div>
   <textarea id="note" maxlength="200"></textarea>
+  <div id="wf" hidden>
+    <label class="fl"><span id="lPick"></span><select id="pick"></select></label>
+    <label class="fl"><span id="lName"></span><input id="cName" maxlength="40" autocomplete="name"></label>
+    <label class="fl"><span id="lPhone"></span><input id="cPhone" type="tel" maxlength="20" autocomplete="tel" placeholder="079 123 45 67"></label>
+    <div class="warn"><b id="wT"></b><span id="wX"></span><label><input type="checkbox" id="agree"> <span id="wA"></span></label></div>
+  </div>
   <div class="sum"><span id="cS"></span><span id="cTot"></span></div>
   <div class="hint" id="cH"></div>
   <div class="row"><button class="big" id="send"></button></div>
@@ -136,11 +151,11 @@ textarea{width:100%;margin-top:12px;border:1px solid var(--line);border-radius:1
 <div id="toast"></div>
 
 <script type="module">
-import api, {TEST, TABLES, QDEF} from '../shared/backend.js';
+import api, {TEST, TABLES, QDEF, pickMs} from '../shared/backend.js';
 
 const T = {
-  de:{sub:'Authentic Thai Kitchen',tbl:'Tisch',lang:'ไทย',add:'Hinzufügen',from:'ab',cart:'Warenkorb',your:'Ihre Bestellung',note:'Bemerkung (z. B. nicht scharf, ohne Koriander)',total:'Total',send:'Bestellung senden',sending:'Wird gesendet …',hint:'Bezahlt wird am Schluss beim Personal.',sold:'Ausverkauft',closed:'Die Bestellung für diesen Tisch ist noch nicht freigegeben. Bitte kurz das Personal rufen.',closedSend:'Dieser Tisch ist noch nicht freigegeben. Bitte das Personal rufen.',fail:'Senden hat nicht geklappt. Bitte nochmals versuchen oder das Personal rufen.',thanks:'Danke! Ihre Bestellung ist in der Küche.',thanksH:'Sie können jederzeit weiter bestellen.',more:'Weiter bestellen',added:'Hinzugefügt',pick:'Bitte wählen',bad:'Dieser QR-Code ist ungültig. Bitte das Personal fragen.',wait:'Bitte einen Moment warten …',sent:'Bereits bestellt',test:'TESTMODUS – Bestellungen bleiben nur in diesem Browser',walk:'Take-away',wClosed:'Bestellen zum Mitnehmen ist gerade nicht möglich. Bitte an der Theke bestellen.',wFull:'Alle Plätze in der Warteschlange sind besetzt ({n}/{m}). Bitte einen Moment warten – sobald ein Platz frei wird, können Sie hier bestellen.',wHint:'Bezahlt wird bei der Abholung an der Theke.',wThanks:'Danke! Ihre Nummer:',wThanksH:'Behalten Sie diese Seite offen. Wir melden uns hier, sobald Ihr Essen bereit ist.',no:'Nummer',sNew:'In der Warteschlange',sAck:'Wird zubereitet',sReady:'Bereit! Bitte an der Theke abholen',sVoid:'Storniert – bitte das Personal fragen',ahead:'Vor Ihnen: {n}',first:'Sie sind als Nächstes dran',sAckH:'Gleich fertig …',sReadyH:'Bezahlung an der Theke'},
-  th:{sub:'อาหารไทยแท้',tbl:'โต๊ะ',lang:'DE',add:'ใส่ตะกร้า',from:'เริ่ม',cart:'ตะกร้า',your:'รายการที่สั่ง',note:'หมายเหตุ (เช่น ไม่เผ็ด ไม่ใส่ผักชี)',total:'รวม',send:'ส่งออเดอร์',sending:'กำลังส่ง …',hint:'ชำระเงินกับพนักงานตอนท้าย',sold:'หมด',closed:'โต๊ะนี้ยังไม่เปิดรับออเดอร์ กรุณาเรียกพนักงาน',closedSend:'โต๊ะนี้ยังไม่เปิดรับออเดอร์ กรุณาเรียกพนักงาน',fail:'ส่งไม่สำเร็จ ลองอีกครั้งหรือเรียกพนักงาน',thanks:'ขอบคุณครับ ออเดอร์ส่งเข้าครัวแล้ว',thanksH:'สั่งเพิ่มได้ตลอดเวลา',more:'สั่งเพิ่ม',added:'ใส่ตะกร้าแล้ว',pick:'กรุณาเลือก',bad:'QR นี้ไม่ถูกต้อง กรุณาถามพนักงาน',wait:'รอสักครู่ …',sent:'สั่งไปแล้ว',test:'โหมดทดสอบ – ออเดอร์อยู่ในเบราว์เซอร์นี้เท่านั้น',walk:'สั่งกลับบ้าน',wClosed:'ตอนนี้ยังไม่เปิดรับสั่งกลับบ้านทางมือถือ กรุณาสั่งที่เคาน์เตอร์',wFull:'คิวเต็มแล้ว ({n}/{m}) กรุณารอสักครู่ เมื่อมีคิวว่างจะสั่งได้ทันทีในหน้านี้',wHint:'ชำระเงินที่เคาน์เตอร์ตอนรับอาหาร',wThanks:'ขอบคุณครับ เลขคิวของคุณ:',wThanksH:'เปิดหน้านี้ไว้ อาหารเสร็จเมื่อไหร่จะแจ้งตรงนี้',no:'คิว',sNew:'รอคิว',sAck:'กำลังทำ',sReady:'เสร็จแล้ว! รับที่เคาน์เตอร์ได้เลย',sVoid:'ยกเลิกแล้ว – กรุณาถามพนักงาน',ahead:'ก่อนหน้าคุณ {n} คิว',first:'คิวถัดไปคือคุณ',sAckH:'อีกสักครู่ …',sReadyH:'ชำระเงินที่เคาน์เตอร์'}
+  de:{sub:'Authentic Thai Kitchen',tbl:'Tisch',lang:'ไทย',add:'Hinzufügen',from:'ab',cart:'Warenkorb',your:'Ihre Bestellung',note:'Bemerkung (z. B. nicht scharf, ohne Koriander)',total:'Total',send:'Bestellung senden',sending:'Wird gesendet …',hint:'Bezahlt wird am Schluss beim Personal.',sold:'Ausverkauft',closed:'Die Bestellung für diesen Tisch ist noch nicht freigegeben. Bitte kurz das Personal rufen.',closedSend:'Dieser Tisch ist noch nicht freigegeben. Bitte das Personal rufen.',fail:'Senden hat nicht geklappt. Bitte nochmals versuchen oder das Personal rufen.',thanks:'Danke! Ihre Bestellung ist in der Küche.',thanksH:'Sie können jederzeit weiter bestellen.',more:'Weiter bestellen',added:'Hinzugefügt',pick:'Bitte wählen',bad:'Dieser QR-Code ist ungültig. Bitte das Personal fragen.',wait:'Bitte einen Moment warten …',sent:'Bereits bestellt',test:'TESTMODUS – Bestellungen bleiben nur in diesem Browser',walk:'Take-away',wClosed:'Bestellen zum Mitnehmen ist gerade nicht möglich. Bitte an der Theke bestellen.',wFull:'Alle Plätze in der Warteschlange sind besetzt ({n}/{m}). Bitte einen Moment warten – sobald ein Platz frei wird, können Sie hier bestellen.',wHint:'Bezahlt wird bei der Abholung an der Theke.',wThanks:'Danke! Ihre Nummer:',wThanksH:'Behalten Sie diese Seite offen. Wir melden uns hier, sobald Ihr Essen bereit ist.',no:'Nummer',sNew:'In der Warteschlange',sAck:'Wird zubereitet',sReady:'Bereit! Bitte an der Theke abholen',sVoid:'Storniert – bitte das Personal fragen',ahead:'Vor Ihnen: {n}',first:'Sie sind als Nächstes dran',sAckH:'Gleich fertig …',sReadyH:'Bezahlung an der Theke',lPick:'Abholzeit',asap:'So schnell wie möglich (ca. {m} Min.)',at:'um {t} Uhr',lName:'Name für die Abholung',lPhone:'Telefonnummer (für Rückfragen)',wT:'Bitte beachten',wX:'Bitte holen Sie Ihre Bestellung pünktlich ab. Bei späterer Abholung ist das Essen möglicherweise nicht mehr heiss und frisch.',wA:'Ich habe verstanden',needName:'Bitte Name und Telefonnummer angeben',needAgree:'Bitte den Hinweis bestätigen',pickOld:'Diese Abholzeit ist vorbei – bitte neu wählen',pickAt:'Abholung um {t} Uhr',sLater:'Vorbestellt'},
+  th:{sub:'อาหารไทยแท้',tbl:'โต๊ะ',lang:'DE',add:'ใส่ตะกร้า',from:'เริ่ม',cart:'ตะกร้า',your:'รายการที่สั่ง',note:'หมายเหตุ (เช่น ไม่เผ็ด ไม่ใส่ผักชี)',total:'รวม',send:'ส่งออเดอร์',sending:'กำลังส่ง …',hint:'ชำระเงินกับพนักงานตอนท้าย',sold:'หมด',closed:'โต๊ะนี้ยังไม่เปิดรับออเดอร์ กรุณาเรียกพนักงาน',closedSend:'โต๊ะนี้ยังไม่เปิดรับออเดอร์ กรุณาเรียกพนักงาน',fail:'ส่งไม่สำเร็จ ลองอีกครั้งหรือเรียกพนักงาน',thanks:'ขอบคุณครับ ออเดอร์ส่งเข้าครัวแล้ว',thanksH:'สั่งเพิ่มได้ตลอดเวลา',more:'สั่งเพิ่ม',added:'ใส่ตะกร้าแล้ว',pick:'กรุณาเลือก',bad:'QR นี้ไม่ถูกต้อง กรุณาถามพนักงาน',wait:'รอสักครู่ …',sent:'สั่งไปแล้ว',test:'โหมดทดสอบ – ออเดอร์อยู่ในเบราว์เซอร์นี้เท่านั้น',walk:'สั่งกลับบ้าน',wClosed:'ตอนนี้ยังไม่เปิดรับสั่งกลับบ้านทางมือถือ กรุณาสั่งที่เคาน์เตอร์',wFull:'คิวเต็มแล้ว ({n}/{m}) กรุณารอสักครู่ เมื่อมีคิวว่างจะสั่งได้ทันทีในหน้านี้',wHint:'ชำระเงินที่เคาน์เตอร์ตอนรับอาหาร',wThanks:'ขอบคุณครับ เลขคิวของคุณ:',wThanksH:'เปิดหน้านี้ไว้ อาหารเสร็จเมื่อไหร่จะแจ้งตรงนี้',no:'คิว',sNew:'รอคิว',sAck:'กำลังทำ',sReady:'เสร็จแล้ว! รับที่เคาน์เตอร์ได้เลย',sVoid:'ยกเลิกแล้ว – กรุณาถามพนักงาน',ahead:'ก่อนหน้าคุณ {n} คิว',first:'คิวถัดไปคือคุณ',sAckH:'อีกสักครู่ …',sReadyH:'ชำระเงินที่เคาน์เตอร์',lPick:'เวลามารับ',asap:'เร็วที่สุด (ประมาณ {m} นาที)',at:'เวลา {t} น.',lName:'ชื่อผู้มารับ',lPhone:'เบอร์โทร (ไว้ติดต่อ)',wT:'ข้อควรทราบ',wX:'กรุณามารับตรงเวลา หากมารับช้า อาหารอาจไม่ร้อนและไม่สดเท่าที่ควร',wA:'รับทราบแล้ว',needName:'กรุณากรอกชื่อและเบอร์โทร',needAgree:'กรุณาติ๊กรับทราบข้อควรทราบ',pickOld:'เวลานี้ผ่านไปแล้ว กรุณาเลือกใหม่',pickAt:'มารับเวลา {t} น.',sLater:'สั่งล่วงหน้า'}
 };
 const CAT_DE = {side:'Reis & Nudeln',sig:'Spezialitäten',bkf:'Frühstück',isan:'Isaan-Küche',salad:'Salate & Larb',rice:'Reis',grill:'Frittiert & Grill',noodle:'Nudeln',soup:'Currys & Suppen',dessert:'Desserts',drink:'Getränke',other:'Weiteres'};
 const OPT_DE = {'เนื้อ':'Fleisch','ไก่':'Poulet','หมู':'Schwein','กุ้ง':'Crevetten','เต้าหู้':'Tofu','ผัก':'Gemüse','ชุด':'Set','เดี่ยว':'Einzeln','กับกาแฟ':'mit Kaffee','ขนาด':'Grösse','เล็ก':'Klein','ใหญ่':'Gross','ปลา':'Fisch','เส้น':'Nudeln','เส้นเล็ก':'Schmale Reisnudeln','เส้นใหญ่':'Breite Reisnudeln','เส้นหมี่':'Feine Reisnudeln','วุ้นเส้น':'Glasnudeln','บะหมี่':'Eiernudeln'};
@@ -234,6 +249,7 @@ function paintCart() {
   $('#cT').textContent = tr('your') + ' · ' + (WALK ? tr('walk') : tr('tbl') + ' ' + tNo);
   $('#cL').innerHTML = cart.map((l, i) => `<div class="ln"><div class="l">${esc(lineName(l))}<small>${esc(lineName(l, true))} · ${chf(l.p)}</small></div><div class="stp"><button data-l="${i}" data-d="-1">−</button><span>${l.q}</span><button data-l="${i}" data-d="1">+</button></div><span class="p">${chf(r2(l.p * l.q))}</span></div>`).join('');
   $('#note').placeholder = tr('note');
+  $('#wf').hidden = !WALK; if (WALK) paintWalkFields();
   $('#cS').textContent = tr('total'); $('#cTot').textContent = chf(r2(cart.reduce((a, l) => a + l.q * l.p, 0)));
   $('#cH').textContent = !open ? $('#msg').textContent : WALK ? tr('wHint') : tr('hint');
   const s = $('#send'); s.disabled = busy || !cart.length || !open; s.textContent = busy ? tr('sending') : tr('send');
@@ -241,19 +257,31 @@ function paintCart() {
 async function send() {
   if (busy || !cart.length || !open) return;
   if (Date.now() - lastSent < 8000) { toast(tr('wait')); return }
+  let contact = null, pick = '';
+  if (WALK) {
+    const nm = $('#cName').value.trim(), ph = $('#cPhone').value.trim();
+    const okN = nm.length >= 1, okP = /^[+0-9 ()\/.-]{6,20}$/.test(ph) && ph.replace(/\D/g, '').length >= 6;
+    $('#cName').classList.toggle('bad', !okN); $('#cPhone').classList.toggle('bad', !okP);
+    if (!okN || !okP) { toast(tr('needName')); return }
+    if (!$('#agree').checked) { toast(tr('needAgree')); return }
+    pick = $('#pick').value;
+    if (pick && pickMs(pick) < Date.now() + (Q.prep - 5) * 60e3) { paintWalkFields(); toast(tr('pickOld')); return }
+    contact = {name: nm.slice(0, 40), phone: ph.slice(0, 20)};
+    localStorage.setItem('qr_contact', JSON.stringify(contact));
+  }
   busy = true; paintCart();
   const items = cart.map(l => ({id: l.m.id, th: l.m.th, de: l.m.de || '', v: l.v.map(x => x[1]).join(', '), vde: l.v.map(x => optDe(x[0], x[1])).join(', '), p: l.p, q: l.q}));
-  const order = {...(WALK ? {} : {t: tNo}), items, note: $('#note').value.trim().slice(0, 200), total: r2(items.reduce((a, x) => a + x.p * x.q, 0)), lang: L};
+  const order = {...(WALK ? {pay: 'counter', ...(pick ? {pick} : {})} : {t: tNo}), items, note: $('#note').value.trim().slice(0, 200), total: r2(items.reduce((a, x) => a + x.p * x.q, 0)), lang: L};
   try {
-    const tk = WALK ? await api.addWalkin(order) : (await api.addOrder(order), null);
+    const tk = WALK ? await api.addWalkin(order, contact) : (await api.addOrder(order), null);
     lastSent = Date.now();
-    if (tk) { tickets.push({id: tk.id, q: tk.q, at: Date.now()}); saveTickets(); followTickets(); unlockBeep() }
+    if (tk) { $('#agree').checked = false; tickets.push({id: tk.id, q: tk.q, at: Date.now(), pick}); saveTickets(); followTickets(); unlockBeep() }
     const prev = JSON.parse(sessionStorage.getItem(SENT_KEY) || '[]'); prev.push({at: Date.now(), items}); sessionStorage.setItem(SENT_KEY, JSON.stringify(prev.slice(-20)));
     const sentLines = cart.map(l => `<div class="ln"><div class="l">${l.q}× ${esc(lineName(l))}<small>${esc(lineName(l, true))}</small></div><span class="p">${chf(r2(l.p * l.q))}</span></div>`).join('');
     cart = []; $('#note').value = '';
     $('#cart').classList.remove('on');
     $('#dNo').hidden = !tk; if (tk) $('#dNo').textContent = '#' + tk.q;
-    $('#dT').textContent = tk ? tr('wThanks') : tr('thanks'); $('#dH').textContent = tk ? tr('wThanksH') + ' ' + tr('wHint') : tr('thanksH') + ' ' + tr('hint'); $('#dOk').textContent = tk ? 'OK' : tr('more');
+    $('#dT').textContent = tk ? tr('wThanks') : tr('thanks'); $('#dH').textContent = tk ? (pick ? tr('pickAt').replace('{t}', pick) + '. ' : '') + tr('wThanksH') + ' ' + tr('wHint') : tr('thanksH') + ' ' + tr('hint'); $('#dOk').textContent = tk ? 'OK' : tr('more');
     $('#done .ic').hidden = !!tk;
     $('#dL').innerHTML = sentLines;
     $('#done').classList.add('on');
@@ -263,9 +291,20 @@ async function send() {
   } finally { busy = false; paintGrid(); paintBar(); if ($('#cart').classList.contains('on')) paintCart() }
 }
 
+function paintWalkFields() {
+  $('#lPick').textContent = tr('lPick'); $('#lName').textContent = tr('lName'); $('#lPhone').textContent = tr('lPhone');
+  $('#wT').textContent = tr('wT'); $('#wX').textContent = tr('wX'); $('#wA').textContent = tr('wA');
+  const sel = $('#pick'), was = sel.value, opts = [['', tr('asap').replace('{m}', Q.prep)]];
+  if (Q.pre) { const st = Math.ceil((Date.now() + Q.prep * 60e3) / 900e3) * 900e3 + 900e3, end = pickMs(Q.close);
+    for (let t = st; t <= end && opts.length < 60; t += 900e3) { const d = new Date(t), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); opts.push([hm, tr('at').replace('{t}', hm)]) } }
+  sel.innerHTML = opts.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
+  if (opts.some(o => o[0] === was)) sel.value = was;
+  sel.closest('.fl').hidden = opts.length < 2;
+  if (!$('#cName').value && !$('#cPhone').value) { try { const c = JSON.parse(localStorage.getItem('qr_contact') || 'null'); if (c) { $('#cName').value = c.name || ''; $('#cPhone').value = c.phone || '' } } catch {} }
+}
 // ---- walk-in tickets: the guest's own queue numbers, followed live until paid
 function loadTickets() { try { tickets = JSON.parse(localStorage.getItem(TK_KEY) || '[]').filter(x => x && x.id && Date.now() - x.at < 12 * 3600e3) } catch { tickets = [] } }
-function saveTickets() { localStorage.setItem(TK_KEY, JSON.stringify(tickets.map(({id, q, at}) => ({id, q, at})))) }
+function saveTickets() { localStorage.setItem(TK_KEY, JSON.stringify(tickets.map(({id, q, at, pick}) => ({id, q, at, pick})))) }
 function followTickets() {
   for (const id in tkSubs) if (!tickets.some(x => x.id === id)) { tkSubs[id] && tkSubs[id](); delete tkSubs[id] }
   tickets.forEach(tk => { if (tkSubs[tk.id]) return;
@@ -280,8 +319,10 @@ function followTickets() {
 function paintTickets() {
   const el = $('#tk'); if (!el) return;
   el.innerHTML = tickets.filter(x => x.st).map(x => {
-    const ahead = (Q.act || []).filter(n => n < x.q).length;
-    const [b, sp] = x.st === 'ready' ? [tr('sReady'), tr('sReadyH')] : x.st === 'ack' ? [tr('sAck'), tr('sAckH')] : x.st === 'void' ? [tr('sVoid'), ''] : [tr('sNew'), ahead ? tr('ahead').replace('{n}', ahead) : tr('first')];
+    const inAct = (Q.act || []).indexOf(x.q), pk = x.pick ? tr('pickAt').replace('{t}', x.pick) : '';
+    const [b, sp] = x.st === 'ready' ? [tr('sReady'), tr('sReadyH')] : x.st === 'void' ? [tr('sVoid'), '']
+      : x.pick && inAct < 0 ? [tr('sLater'), pk] : x.st === 'ack' ? [tr('sAck'), pk || tr('sAckH')]
+      : [tr('sNew'), inAct > 0 ? tr('ahead').replace('{n}', inAct) : tr('first')];
     return `<div class="tk ${esc(x.st)}"><div class="no"><small>${esc(tr('no'))}</small>#${x.q}</div><div class="tx"><b>${esc(b)}</b><span>${esc(sp)}</span></div>${x.st === 'void' ? `<button class="x" data-tkx="${esc(x.id)}">×</button>` : ''}</div>`;
   }).join('');
 }

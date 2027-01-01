@@ -14,7 +14,9 @@ service cloud.firestore {
       return /databases/$(database)/documents/queue/now;
     }
     function orderOk(d) {
-      return d.keys().hasOnly(['t','q','items','note','total','lang','st','at'])
+      return d.keys().hasOnly(['t','q','items','note','total','lang','st','at','pick','pay'])
+        && (!('pay' in d) || d.pay in ['counter', 'twint'])
+        && (!('pick' in d) || (d.pick is string && d.pick.matches('^[0-2][0-9]:[0-5][0-9]$')))
         && d.keys().hasAll(['t','items','note','total','st','at'])
         && d.st == 'new'
         && d.at == request.time
@@ -38,7 +40,8 @@ service cloud.firestore {
           && request.resource.data.q is int
           && get(qPath()).data.n == request.resource.data.q - 1
           && getAfter(qPath()).data.n == request.resource.data.q
-          && getAfter(qPath()).data.last == id));
+          && getAfter(qPath()).data.last == id
+          && existsAfter(/databases/$(database)/documents/contacts/$(id))));
       // A walk-in guest may follow their own ticket, by its secret id. Nobody else can list orders.
       allow get: if isStaff() || resource.data.t == 0;
       allow list, update, delete: if isStaff();
@@ -54,6 +57,21 @@ service cloud.firestore {
         && request.resource.data.n - resource.data.fin <= resource.data.max
         && existsAfter(/databases/$(database)/documents/orders/$(request.resource.data.last))
         && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.last)).data.q == request.resource.data.n);
+    }
+    // Name and phone of a walk-in guest: written once, together with their order; only staff read them.
+    match /contacts/{id} {
+      allow create: if !exists(/databases/$(database)/documents/orders/$(id))
+        && existsAfter(/databases/$(database)/documents/orders/$(id))
+        && getAfter(/databases/$(database)/documents/orders/$(id)).data.t == 0
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'at'])
+        && request.resource.data.keys().hasAll(['name', 'phone', 'at'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches('^[+0-9 ()/.-]{6,20}$')
+        && request.resource.data.at == request.time;
+      allow read, update, delete: if isStaff();
     }
     // Table open/closed and the sold-out list: everyone reads, only staff change.
     match /tables/{t} {

@@ -3,7 +3,9 @@ import CFG from './firebase-config.js';
 export const TEST = !CFG || !CFG.apiKey || CFG.apiKey.startsWith('PASTE');
 export const TABLES = [[1,2],[2,2],[3,2],[4,2],[5,2]];          // [table, seats]; 4 and 5 can be pushed together
 export const WALKIN = 0;                                          // table number 0 = walk-in / take-away queue
-export const QDEF = {open:false, max:10, show:5, n:0, fin:0, last:'', day:'', act:[], ready:[]};
+export const QDEF = {open:false, max:10, show:5, n:0, fin:0, last:'', day:'', act:[], ready:[], pre:true, close:'21:00', prep:20};
+// a pickup time "HH:MM" as today's timestamp (restaurant day)
+export const pickMs = (hm, ref = Date.now()) => { const [h, m] = String(hm).split(':').map(Number), d = new Date(ref); d.setHours(h, m, 0, 0); return d.getTime() };
 export const today = () => { const d = new Date(Date.now() - 6*3600e3); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate() };
 export const dayStart = () => { const d = new Date(); d.setHours(0,0,0,0); return d.getTime() - 6*3600e3 };
 
@@ -15,15 +17,18 @@ async function firebase(cfg){
   return {
     addOrder: o => fs.addDoc(fs.collection(db,'orders'), {...o, st:'new', at: fs.serverTimestamp()}),
     // Walk-in: take the next queue number and add the order in one transaction; the rules check both together.
-    addWalkin: o => fs.runTransaction(db, async tx => {
+    addWalkin: (o, contact) => fs.runTransaction(db, async tx => {
       const qr = fs.doc(db,'queue','now'), q = await tx.get(qr), d = q.exists() ? q.data() : null;
       if (!d || !d.open) throw Object.assign(new Error('closed'), {code:'q-closed'});
       if (d.n - d.fin >= d.max) throw Object.assign(new Error('full'), {code:'q-full'});
       const ref = fs.doc(fs.collection(db,'orders')), n = d.n + 1;
       tx.update(qr, {n, last: ref.id});
       tx.set(ref, {...o, t: 0, q: n, st:'new', at: fs.serverTimestamp()});
+      tx.set(fs.doc(db,'contacts',ref.id), {...contact, at: fs.serverTimestamp()});   // name + phone: only staff can read
       return {id: ref.id, q: n};
     }),
+    watchContacts: (since, cb, err) => fs.onSnapshot(fs.query(fs.collection(db,'contacts'), fs.where('at','>=',fs.Timestamp.fromMillis(since))),
+      s => { const m = {}; s.docs.forEach(d => m[d.id] = d.data()); cb(m) }, err),
     watchQueue: (cb, err) => fs.onSnapshot(fs.doc(db,'queue','now'), d => cb({...QDEF, ...(d.exists() ? d.data() : {}), exists: d.exists()}), err),
     setQueue: p => fs.setDoc(fs.doc(db,'queue','now'), p, {merge: true}),
     // staff: make the count of places in use match the orders really open (self-healing, exact)
@@ -44,9 +49,9 @@ async function firebase(cfg){
 }
 
 function testMode(){
-  const K = {o:'qr_test_orders', t:'qr_test_tables', s:'qr_test_soldout', q:'qr_test_queue'};
+  const K = {o:'qr_test_orders', t:'qr_test_tables', s:'qr_test_soldout', q:'qr_test_queue', c:'qr_test_contacts'};
   const rd = (k, d) => { try { return JSON.parse(localStorage.getItem(K[k])) ?? d } catch { return d } };
-  const L = {o:new Set, t:new Set, s:new Set, q:new Set}, A = new Set;
+  const L = {o:new Set, t:new Set, s:new Set, q:new Set, c:new Set}, A = new Set;
   const ping = k => L[k].forEach(f => f());
   addEventListener('storage', e => { for (const k in K) if (e.key === K[k]) ping(k) });
   const wr = (k, v) => { localStorage.setItem(K[k], JSON.stringify(v)); ping(k) };
@@ -58,14 +63,15 @@ function testMode(){
       if (!(rd('t', {})[o.t] || {}).open) throw Object.assign(new Error('closed'), {code:'permission-denied'});
       wr('o', [...rd('o', []), {...o, st:'new', id:'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), at:Date.now()}]);
     },
-    addWalkin: async o => {
+    addWalkin: async (o, contact) => {
       const d = {...QDEF, ...rd('q', {})};
       if (!d.open) throw Object.assign(new Error('closed'), {code:'q-closed'});
       if (d.n - d.fin >= d.max) throw Object.assign(new Error('full'), {code:'q-full'});
       const id = 'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), n = d.n + 1;
-      wr('q', {...rd('q', {}), n, last:id}); wr('o', [...rd('o', []), {...o, t:0, q:n, st:'new', id, at:Date.now()}]);
+      wr('q', {...rd('q', {}), n, last:id}); wr('c', {...rd('c', {}), [id]: {...contact, at:Date.now()}}); wr('o', [...rd('o', []), {...o, t:0, q:n, st:'new', id, at:Date.now()}]);
       return {id, q:n};
     },
+    watchContacts: (since, cb) => sub('c', () => cb(rd('c', {}))),
     watchQueue: cb => sub('q', () => { const v = rd('q', null); cb({...QDEF, ...(v || {}), exists: !!v}) }),
     setQueue: async p => wr('q', {...rd('q', {}), ...p}),
     fixQueue: async f => { const p = f({...QDEF, ...rd('q', {})}); if (p) wr('q', {...rd('q', {}), ...p}) },
