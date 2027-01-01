@@ -1,0 +1,41 @@
+rules_version = '2';
+// Paste this whole file into Firebase console → Firestore Database → Rules, then press Publish.
+// Replace STAFF_UID with the User UID from Authentication → Users (add more UIDs separated by commas).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isStaff() {
+      return request.auth != null && request.auth.uid in ['STAFF_UID'];
+    }
+    function tableOpen(t) {
+      let p = /databases/$(database)/documents/tables/$(string(t));
+      return exists(p) && get(p).data.open == true;
+    }
+
+    // Guests may only ADD an order, to a table that staff opened. They can never read orders.
+    match /orders/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['t','items','note','total','lang','st','at'])
+        && request.resource.data.keys().hasAll(['t','items','note','total','st','at'])
+        && request.resource.data.t in [1, 2, 3, 4, 5]
+        && request.resource.data.st == 'new'
+        && request.resource.data.at == request.time
+        && request.resource.data.items is list
+        && request.resource.data.items.size() >= 1
+        && request.resource.data.items.size() <= 40
+        && request.resource.data.note is string
+        && request.resource.data.note.size() <= 200
+        && request.resource.data.total is number
+        && request.resource.data.total <= 2000
+        && tableOpen(request.resource.data.t);
+      allow read, update, delete: if isStaff();
+    }
+    // Table open/closed and the sold-out list: everyone reads, only staff change.
+    match /tables/{t} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+    match /config/{d} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+  }
+}

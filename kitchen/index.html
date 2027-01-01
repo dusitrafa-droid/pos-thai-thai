@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>THAI THAI – ออเดอร์เข้า</title>
+<meta name="theme-color" content="#145232">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ec,#0d1510);--card:light-dark(#fff,#16211a);--ink:light-dark(#14211a,#ecefe9);--mut:light-dark(#5e6b62,#9eada3);--line:light-dark(#e4e0d2,#26342b);--g:#145232;--g2:light-dark(#145232,#3d9a68);--gold:#c49a2c;--gold2:light-dark(#8a6a12,#e0bd5a);--red:light-dark(#b3261e,#ff8a80);--soft:light-dark(#eef3ee,#1c2b22)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Sarabun,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Prompt,Sarabun,sans-serif;font-weight:600;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+header{background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;display:flex;align-items:center;gap:12px;border-bottom:3px solid var(--gold);position:sticky;top:0;z-index:5}
+header img{width:40px;height:40px;border-radius:50%;background:#fff}
+header h1{font-size:20px;flex:1}
+header button{border:1px solid #ffffff66;border-radius:999px;padding:7px 14px;font-size:15px}
+header button.warn{background:var(--gold);color:#1d1603;border-color:var(--gold);font-weight:600}
+.test{background:#8a1c1c;color:#fff;text-align:center;font-size:13px;padding:4px}
+#tables{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:14px 16px 4px}
+.tc{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.tc.open{border-color:var(--g2)}
+.tc.new{border-color:var(--red);animation:pulse 1s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 5px color-mix(in srgb,var(--red) 35%,transparent)}}
+.tc h3{font-size:20px;display:flex;justify-content:space-between;align-items:baseline}
+.tc h3 small{font-size:12.5px;color:var(--mut);font-family:Sarabun,sans-serif;font-weight:400}
+.tc .st{font-size:14px;color:var(--mut)}
+.tc .tot{font-family:Prompt,sans-serif;font-size:17px;color:var(--gold2)}
+.tc .bs{display:flex;gap:6px;margin-top:2px}
+.tc .bs button{flex:1;border-radius:10px;padding:8px 4px;font-size:14px;background:var(--soft);font-weight:600}
+.tc .bs button.pri{background:var(--g);color:#fff}
+#feed{padding:12px 16px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;align-items:start}
+.oc{background:var(--card);border:1px solid var(--line);border-left:8px solid var(--gold);border-radius:14px;padding:12px 14px}
+.oc.new{border-left-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.oc.ack{border-left-color:var(--gold)}
+.oc .hd{display:flex;align-items:baseline;gap:10px}
+.oc .hd h2{font-size:24px}
+.oc .hd .tm{margin-left:auto;color:var(--mut);font-size:14px}
+.oc .tag{font-size:12.5px;padding:2px 8px;border-radius:999px;background:var(--red);color:#fff;font-weight:600}
+.oc .tag.a{background:var(--gold);color:#1d1603}
+.oc ul{list-style:none;padding:0;margin:10px 0}
+.oc li{display:flex;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:18px}
+.oc li b{min-width:34px;font-family:Prompt,sans-serif}
+.oc li span{flex:1}
+.oc li small{display:block;color:var(--mut);font-size:13.5px}
+.oc li em{font-style:normal;color:var(--mut);font-size:14px;white-space:nowrap}
+.oc .nt{background:light-dark(#fff4d6,#3a2f10);border:1px solid var(--gold);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-weight:600}
+.oc .ft{display:flex;gap:8px;align-items:center}
+.oc .ft .sum{color:var(--mut);margin-right:auto}
+.oc .ft button{border-radius:10px;padding:10px 16px;font-family:Prompt,sans-serif;font-size:16px;background:var(--soft)}
+.oc .ft button.pri{background:var(--g);color:#fff}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 0;font-size:18px}
+h4{margin:6px 16px 0;font-family:Prompt,sans-serif;font-weight:500;color:var(--mut)}
+.sh{position:fixed;inset:0;background:#0008;z-index:10;display:none;align-items:center;justify-content:center;padding:16px}
+.sh.on{display:flex}
+.sh .in{background:var(--card);width:100%;max-width:620px;max-height:90vh;overflow:auto;border-radius:18px;padding:18px}
+.sh h2{font-size:21px;margin-bottom:8px}
+.sh .x{float:right;font-size:26px;line-height:1;color:var(--mut)}
+.bl{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.bl span{flex:1}
+.bl b{min-width:80px;text-align:right}
+.bsum{display:flex;justify-content:space-between;font-family:Prompt,sans-serif;font-size:21px;margin-top:12px}
+.act{display:flex;gap:10px;margin-top:16px}
+.act button{flex:1;border-radius:12px;padding:13px;font-family:Prompt,sans-serif;font-size:16px;background:var(--soft)}
+.act button.pri{background:var(--g);color:#fff}
+.act button.red{background:var(--red);color:#fff}
+.so{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:8px}
+.so button{border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;text-align:left;background:var(--bg)}
+.so button.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--bg));text-decoration:line-through}
+.so h5{grid-column:1/-1;margin:10px 0 0;font-family:Prompt,sans-serif;font-weight:500;font-size:15px;color:var(--mut)}
+#login{max-width:380px;margin:60px auto;padding:22px;background:var(--card);border-radius:18px;border:1px solid var(--line)}
+#login input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;margin-top:10px;background:var(--bg);color:var(--ink)}
+#login button{width:100%;margin-top:14px;background:var(--g);color:#fff;border-radius:12px;padding:12px;font-family:Prompt,sans-serif;font-size:17px}
+#login .er{color:var(--red);margin-top:10px;min-height:1.4em}
+#start{position:fixed;inset:0;background:#000b;z-index:30;display:grid;place-items:center}
+#start button{background:var(--gold);color:#1d1603;font-family:Prompt,sans-serif;font-size:22px;padding:20px 30px;border-radius:18px}
+#err{display:none;margin:10px 16px 0;padding:10px 14px;border-radius:12px;background:var(--red);color:#fff}
+@media (max-width:760px){#tables{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div id="test" class="test" hidden>โหมดทดสอบ – ยังไม่ได้ใส่ค่า Firebase ออเดอร์อยู่ในเบราว์เซอร์นี้เท่านั้น</div>
+<header>
+  <img src="../logo.png" alt="">
+  <h1>ออเดอร์เข้า</h1>
+  <button id="bSold">เมนูหมด</button>
+  <button id="bSound" class="warn">🔇 เปิดเสียง</button>
+  <button id="bOut" hidden>ออกจากระบบ</button>
+</header>
+<div id="app" hidden>
+  <div id="err"></div>
+  <section id="tables"></section>
+  <h4 id="hFeed"></h4>
+  <section id="feed"></section>
+</div>
+<form id="login" hidden>
+  <h2>เข้าสู่ระบบร้าน</h2>
+  <input id="em" type="email" autocomplete="username" placeholder="อีเมลพนักงาน" required>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="รหัสผ่าน" required>
+  <button>เข้าสู่ระบบ</button>
+  <div class="er" id="lEr"></div>
+</form>
+<div id="start" hidden><button id="bStart">🔔 แตะเพื่อเริ่มรับออเดอร์</button></div>
+
+<div class="sh" id="bill"><div class="in">
+  <button class="x" data-close>×</button>
+  <h2 id="bT"></h2>
+  <div id="bL"></div>
+  <div class="bsum"><span>รวม</span><span id="bTot"></span></div>
+  <p style="color:var(--mut);font-size:14px">คิดเงินใน POS ตามรายการนี้ แล้วกด "ปิดบิล" โต๊ะจะปิดรับออเดอร์ทันที</p>
+  <div class="act"><button data-close>ปิดหน้าต่าง</button><button class="red" id="bClose">ปิดบิล / ลูกค้ากลับแล้ว</button></div>
+</div></div>
+
+<div class="sh" id="sold"><div class="in">
+  <button class="x" data-close>×</button>
+  <h2>เมนูหมด</h2>
+  <p style="color:var(--mut);margin:0">แตะเมนูที่หมด ลูกค้าจะสั่งเมนูนั้นไม่ได้จนกว่าจะแตะอีกครั้ง</p>
+  <div class="so" id="soL"></div>
+</div></div>
+
+<script type="module">
+import api, {TEST, TABLES, dayStart} from '../shared/backend.js';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2 = n => Math.round(n * 100) / 100;
+const chf = n => 'CHF ' + (+n || 0).toFixed(2);
+const ago = t => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? 'เมื่อกี้' : m < 60 ? m + ' นาทีที่แล้ว' : new Date(t).toLocaleTimeString('de-CH', {hour:'2-digit', minute:'2-digit'}) };
+const clock = t => new Date(t).toLocaleTimeString('de-CH', {hour:'2-digit', minute:'2-digit'});
+
+$('#test').hidden = !TEST;
+let orders = [], tables = {}, sold = [], MENU = null, seen = null, soundOn = false, ac = null, lock = null, subs = [], billT = 0;
+
+// ---- sound
+function beep() {
+  if (!soundOn) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    [0, .22, .44].forEach((d, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = [880, 1175, 1568][i];
+      g.gain.setValueAtTime(.0001, ac.currentTime + d); g.gain.exponentialRampToValueAtTime(.5, ac.currentTime + d + .02); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d + .2);
+      o.connect(g).connect(ac.destination); o.start(ac.currentTime + d); o.stop(ac.currentTime + d + .22) });
+  } catch (e) { console.warn(e) }
+}
+async function keepAwake() { try { if ('wakeLock' in navigator) lock = await navigator.wakeLock.request('screen') } catch {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && soundOn) keepAwake() });
+function startSound() { soundOn = true; ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); keepAwake(); $('#start').hidden = true; paintHead(); beep() }
+setInterval(() => { if (orders.some(o => o.st === 'new')) beep(); paint() }, 20000);   // keep ringing until someone taps "รับแล้ว"
+
+function paintHead() { const b = $('#bSound'); b.textContent = soundOn ? '🔔 เสียงเปิดอยู่' : '🔇 เปิดเสียง'; b.classList.toggle('warn', !soundOn) }
+const active = t => orders.filter(o => o.t === t && o.st !== 'paid' && o.st !== 'void');
+const lineTxt = x => esc(x.th) + (x.v ? ' <b style="color:var(--g2)">(' + esc(x.v) + ')</b>' : '');
+
+function paint() {
+  $('#tables').innerHTML = TABLES.map(([t, seats]) => {
+    const op = !!(tables[t] && tables[t].open), a = active(t), nw = a.some(o => o.st === 'new'), tot = r2(a.reduce((s, o) => s + (+o.total || 0), 0));
+    return `<div class="tc${op ? ' open' : ''}${nw ? ' new' : ''}"><h3>โต๊ะ ${t}<small>${seats} ที่${t >= 4 ? ' · ต่อ 4+5 ได้' : ''}</small></h3>
+      <div class="st">${op ? '🟢 เปิดรับออเดอร์' : '⚪ ปิดอยู่'}${a.length ? ' · ' + a.length + ' ครั้ง' : ''}</div>
+      <div class="tot">${a.length ? chf(tot) : '&nbsp;'}</div>
+      <div class="bs">${op ? `<button data-bill="${t}">ดูบิล</button>` : `<button class="pri" data-open="${t}">เปิดโต๊ะ</button>`}${op && !a.length ? `<button data-shut="${t}">ปิด</button>` : ''}</div></div>`;
+  }).join('');
+  const live = orders.filter(o => o.st === 'new' || o.st === 'ack').sort((a, b) => a.at - b.at);
+  $('#hFeed').textContent = live.length ? `กำลังทำ ${live.length} ออเดอร์ (เก่าสุดอยู่ซ้าย)` : '';
+  $('#feed').innerHTML = live.map(o => {
+    const n = o.items.reduce((s, x) => s + x.q, 0);
+    return `<article class="oc ${o.st}"><div class="hd"><h2>โต๊ะ ${o.t}</h2><span class="tag${o.st === 'ack' ? ' a' : ''}">${o.st === 'new' ? 'ใหม่!' : 'กำลังทำ'}</span><span class="tm">${clock(o.at)} · ${ago(o.at)}</span></div>
+      <ul>${o.items.map(x => `<li><b>${x.q}×</b><span>${lineTxt(x)}<small>${esc(x.de)}${x.vde ? ' · ' + esc(x.vde) : ''}</small></span></li>`).join('')}</ul>
+      ${o.note ? `<div class="nt">📝 ${esc(o.note)}</div>` : ''}
+      <div class="ft"><span class="sum">${n} จาน · ${chf(o.total)}</span>${o.st === 'new' ? `<button class="pri" data-ack="${esc(o.id)}">รับแล้ว</button>` : `<button class="pri" data-done="${esc(o.id)}">เสิร์ฟแล้ว ✓</button>`}</div></article>`;
+  }).join('') || '<div class="empty">ยังไม่มีออเดอร์ใหม่ ออเดอร์จากลูกค้าจะเด้งขึ้นตรงนี้</div>';
+  if ($('#bill').classList.contains('on')) paintBill();
+}
+function paintBill() {
+  const a = active(billT), m = new Map;
+  a.forEach(o => o.items.forEach(x => { const k = x.th + '|' + x.v + '|' + x.p; const y = m.get(k) || {...x, q: 0}; y.q += x.q; m.set(k, y) }));
+  $('#bT').textContent = `บิลโต๊ะ ${billT}`;
+  $('#bL').innerHTML = [...m.values()].map(x => `<div class="bl"><span>${x.q}× ${lineTxt(x)}</span><b>${chf(r2(x.p * x.q))}</b></div>`).join('') || '<p style="color:var(--mut)">ยังไม่มีรายการ</p>';
+  $('#bTot').textContent = chf(r2(a.reduce((s, o) => s + (+o.total || 0), 0)));
+}
+function paintSold() {
+  if (!MENU) return;
+  const S = new Set(sold);
+  $('#soL').innerHTML = MENU.cats.map(c => `<h5>${esc(c[1])}</h5>` + MENU.items.filter(i => i.c === c[0]).map(i => `<button data-so="${esc(i.id)}" class="${S.has(i.id) ? 'on' : ''}">${esc(i.th)}</button>`).join('')).join('');
+  $('#bSold').textContent = sold.length ? `เมนูหมด (${sold.length})` : 'เมนูหมด';
+}
+function showErr(e) { console.warn(e); const x = $('#err'); x.style.display = 'block'; x.textContent = 'เชื่อมต่อไม่ได้: ' + (e && e.code === 'permission-denied' ? 'บัญชีนี้ยังไม่ได้รับสิทธิ์ดูออเดอร์ (ต้องใส่ UID ในกฎ Firestore)' : (e && e.message) || e) }
+const act = p => p.catch(showErr);
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) { if (e.target.classList.contains('sh')) e.target.classList.remove('on'); return }
+  const d = t.dataset;
+  if (t.hasAttribute('data-close')) t.closest('.sh').classList.remove('on');
+  else if (t.id === 'bStart' || t.id === 'bSound') { if (soundOn && t.id === 'bSound') { soundOn = false; paintHead() } else startSound() }
+  else if (t.id === 'bSold') { paintSold(); $('#sold').classList.add('on') }
+  else if (t.id === 'bOut') { if (confirm('ออกจากระบบ?')) api.signOut() }
+  else if (d.open) act(api.setTable(+d.open, true));
+  else if (d.shut) act(api.setTable(+d.shut, false));
+  else if (d.bill) { billT = +d.bill; paintBill(); $('#bill').classList.add('on') }
+  else if (d.ack) act(api.setOrder(d.ack, {st: 'ack'}));
+  else if (d.done) act(api.setOrder(d.done, {st: 'done'}));
+  else if (t.id === 'bClose') {
+    if (!confirm(`ปิดบิลโต๊ะ ${billT}? โต๊ะจะปิดรับออเดอร์`)) return;
+    const ids = active(billT).map(o => o.id);
+    act(Promise.all([api.setTable(billT, false), ...ids.map(id => api.setOrder(id, {st: 'paid'}))]));
+    $('#bill').classList.remove('on');
+  }
+  else if (d.so) { const S = new Set(sold); S.has(d.so) ? S.delete(d.so) : S.add(d.so); sold = [...S]; paintSold(); act(api.setSoldout(sold)) }
+});
+
+$('#login').addEventListener('submit', async e => {
+  e.preventDefault(); $('#lEr').textContent = '';
+  try { await api.signIn($('#em').value.trim(), $('#pw').value) } catch (er) { $('#lEr').textContent = 'เข้าสู่ระบบไม่สำเร็จ: ตรวจอีเมลและรหัสผ่าน' }
+});
+
+function startWatching() {
+  subs.forEach(u => u && u()); subs = [];
+  subs.push(api.watchOrders(dayStart(), list => {
+    list.forEach(o => { o.t = +o.t; o.items = Array.isArray(o.items) ? o.items : [] });
+    const fresh = seen && list.some(o => o.st === 'new' && !seen.has(o.id));
+    seen = new Set(list.map(o => o.id)); orders = list; $('#err').style.display = 'none';
+    paint(); if (fresh) beep();
+  }, showErr));
+  subs.push(api.watchTables(m => { tables = m; paint() }, showErr));
+  subs.push(api.watchSoldout(ids => { sold = ids; paintSold() }, showErr));
+}
+
+fetch('../shared/menu.json', {cache: 'no-cache'}).then(r => r.json()).then(m => { MENU = m; paintSold() });
+api.onAuth(u => {
+  if (TEST && !u) { api.signIn(); return }
+  $('#login').hidden = !!u; $('#app').hidden = !u; $('#bOut').hidden = !u || TEST;
+  if (u) { startWatching(); if (!soundOn) $('#start').hidden = false }
+  else { subs.forEach(f => f && f()); subs = []; $('#start').hidden = true }
+});
+paintHead();
+</script>
+</body>
+</html>
