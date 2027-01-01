@@ -52,7 +52,11 @@ main{padding:6px 12px calc(110px + env(safe-area-inset-bottom));display:grid;gri
 .grp b{display:block;margin-bottom:6px;font-family:Prompt,sans-serif;font-weight:500}
 .ops{display:flex;flex-wrap:wrap;gap:8px}
 .ops button{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);font-size:15.5px}
-.ops button small{display:block;color:var(--mut);font-size:12.5px}
+.ops button{display:flex;flex-direction:column;align-items:center;min-width:92px;text-align:center;gap:1px}
+.ops button .ic{font-size:30px;line-height:1.1}
+.ops button .ol{font-weight:600}
+.ops button .o2{color:var(--mut);font-size:13px}
+.ops button small{display:block;color:var(--gold2);font-size:13px;font-weight:600;margin-top:2px}
 .ops button.on{border-color:var(--g2);background:var(--soft);font-weight:600}
 .row{display:flex;align-items:center;gap:10px;margin-top:16px}
 .stp{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -122,8 +126,11 @@ const T = {
   de:{sub:'Authentic Thai Kitchen',tbl:'Tisch',lang:'ไทย',add:'Hinzufügen',from:'ab',cart:'Warenkorb',your:'Ihre Bestellung',note:'Bemerkung (z. B. nicht scharf, ohne Koriander)',total:'Total',send:'Bestellung senden',sending:'Wird gesendet …',hint:'Bezahlt wird am Schluss beim Personal.',sold:'Ausverkauft',closed:'Die Bestellung für diesen Tisch ist noch nicht freigegeben. Bitte kurz das Personal rufen.',closedSend:'Dieser Tisch ist noch nicht freigegeben. Bitte das Personal rufen.',fail:'Senden hat nicht geklappt. Bitte nochmals versuchen oder das Personal rufen.',thanks:'Danke! Ihre Bestellung ist in der Küche.',thanksH:'Sie können jederzeit weiter bestellen.',more:'Weiter bestellen',added:'Hinzugefügt',pick:'Bitte wählen',bad:'Dieser QR-Code ist ungültig. Bitte das Personal fragen.',wait:'Bitte einen Moment warten …',sent:'Bereits bestellt',test:'TESTMODUS – Bestellungen bleiben nur in diesem Browser'},
   th:{sub:'อาหารไทยแท้',tbl:'โต๊ะ',lang:'DE',add:'ใส่ตะกร้า',from:'เริ่ม',cart:'ตะกร้า',your:'รายการที่สั่ง',note:'หมายเหตุ (เช่น ไม่เผ็ด ไม่ใส่ผักชี)',total:'รวม',send:'ส่งออเดอร์',sending:'กำลังส่ง …',hint:'ชำระเงินกับพนักงานตอนท้าย',sold:'หมด',closed:'โต๊ะนี้ยังไม่เปิดรับออเดอร์ กรุณาเรียกพนักงาน',closedSend:'โต๊ะนี้ยังไม่เปิดรับออเดอร์ กรุณาเรียกพนักงาน',fail:'ส่งไม่สำเร็จ ลองอีกครั้งหรือเรียกพนักงาน',thanks:'ขอบคุณครับ ออเดอร์ส่งเข้าครัวแล้ว',thanksH:'สั่งเพิ่มได้ตลอดเวลา',more:'สั่งเพิ่ม',added:'ใส่ตะกร้าแล้ว',pick:'กรุณาเลือก',bad:'QR นี้ไม่ถูกต้อง กรุณาถามพนักงาน',wait:'รอสักครู่ …',sent:'สั่งไปแล้ว',test:'โหมดทดสอบ – ออเดอร์อยู่ในเบราว์เซอร์นี้เท่านั้น'}
 };
-const CAT_DE = {sig:'Spezialitäten',bkf:'Frühstück',isan:'Isaan-Küche',salad:'Salate & Larb',rice:'Reis',grill:'Frittiert & Grill',noodle:'Nudeln',soup:'Currys & Suppen',dessert:'Desserts',drink:'Getränke',other:'Weiteres'};
-const OPT_DE = {'เนื้อ':'Fleisch','ไก่':'Poulet','หมู':'Schwein','กุ้ง':'Crevetten','เต้าหู้':'Tofu','ผัก':'Gemüse','ชุด':'Set','เดี่ยว':'Einzeln','กับกาแฟ':'mit Kaffee','ขนาด':'Grösse','เล็ก':'Klein','ใหญ่':'Gross','ปลา':'Fisch'};
+const CAT_DE = {side:'Reis & Nudeln',sig:'Spezialitäten',bkf:'Frühstück',isan:'Isaan-Küche',salad:'Salate & Larb',rice:'Reis',grill:'Frittiert & Grill',noodle:'Nudeln',soup:'Currys & Suppen',dessert:'Desserts',drink:'Getränke',other:'Weiteres'};
+const OPT_DE = {'เนื้อ':'Fleisch','ไก่':'Poulet','หมู':'Schwein','กุ้ง':'Crevetten','เต้าหู้':'Tofu','ผัก':'Gemüse','ชุด':'Set','เดี่ยว':'Einzeln','กับกาแฟ':'mit Kaffee','ขนาด':'Grösse','เล็ก':'Klein','ใหญ่':'Gross','ปลา':'Fisch','เส้น':'Nudeln','เส้นเล็ก':'Schmale Reisnudeln','เส้นใหญ่':'Breite Reisnudeln','เส้นหมี่':'Feine Reisnudeln','วุ้นเส้น':'Glasnudeln','บะหมี่':'Eiernudeln'};
+const TOFU = '<svg viewBox="0 0 40 40" width="1em" height="1em" aria-hidden="true"><path d="M8 14l14-6 12 6v14l-14 6-12-6z" fill="#fbf3dc" stroke="#c9b98a" stroke-width="2" stroke-linejoin="round"/><path d="M8 14l12 6 14-6M20 20v14" fill="none" stroke="#c9b98a" stroke-width="2"/></svg>';
+const ICON = {'ไก่':'🐔','หมู':'🐷','กุ้ง':'🦐','ผัก':'🥦','ปลา':'🐟','เดี่ยว':'🍽️','กับกาแฟ':'☕','เส้นเล็ก':'🍜','เส้นใหญ่':'🍜','เส้นหมี่':'🍜','วุ้นเส้น':'🍜','บะหมี่':'🍜'};
+const iconOf = (g, l) => l === 'เต้าหู้' ? TOFU : (g === 'เนื้อ' && l === 'เนื้อ') ? '🐮' : ICON[l] ? esc(ICON[l]) : '';
 // an option label "เนื้อ" inside the meat group means beef
 const optDe = (g, l) => (g === 'เนื้อ' && l === 'เนื้อ') ? 'Rind' : (OPT_DE[l] || l);
 
@@ -135,7 +142,7 @@ const parseO = t => String(t || '').split('|').map(g => { let n = '', b = g; con
   const o = b.split(',').map(x => { x = x.trim(); const m = x.match(/^(.*?)\s*([+-]\s*\d+(?:[.,]\d+)?)\s*(?:\.-)?$/); return m && m[1] ? [m[1].trim(), r2(+m[2].replace(/\s/g, '').replace(',', '.'))] : [x, 0] }).filter(x => x[0]);
   return {n, o} }).filter(g => g.o.length).slice(0, 3);
 
-let L = localStorage.getItem('qr_lang') || ((navigator.language || '').startsWith('th') ? 'th' : 'de');
+let L = localStorage.getItem('qr_lang2') || 'de';   // guests in Switzerland: German first, Thai on request
 const tr = k => T[L][k];
 const tNo = +new URLSearchParams(location.search).get('t');
 const valid = TABLES.some(([n]) => n === tNo);
@@ -146,7 +153,8 @@ const name = m => L === 'de' ? (m.de || m.th) : m.th;
 const sub = m => L === 'de' ? m.th : (m.de || '');
 const catName = c => L === 'de' ? (CAT_DE[c[0]] || c[1]) : c[1];
 const imgOf = m => m.img ? (m.img.startsWith('/') || m.img.startsWith('http') ? m.img : '../' + m.img) : '';
-const lineName = l => name(l.m) + (l.v.length ? ' (' + l.v.map(([g, lab]) => L === 'de' ? optDe(g, lab) : lab).join(', ') + ')' : '');
+const lineName = (l, other) => { const de = (L === 'de') !== !!other;
+  return (de ? (l.m.de || l.m.th) : l.m.th) + (l.v.length ? ' (' + l.v.map(([g, lab]) => de ? optDe(g, lab) : lab).join(', ') + ')' : '') };
 
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => e.classList.remove('on'), 1400) }
 
@@ -182,8 +190,8 @@ function openItem(m) {
   if (!gs.length) { addLine(m, [], 1); toast(tr('added') + ' · ' + name(m)); return }
   cur = {m, gs, ch: gs.map(g => g.o.length === 1 ? 0 : -1), q: 1};
   $('#oT').textContent = name(cur.m); $('#oD').textContent = sub(cur.m);
-  $('#oG').innerHTML = gs.map((g, gi) => `<div class="grp"><b>${esc(L === 'de' ? optDe('', g.n) || tr('pick') : g.n || tr('pick'))}</b><div class="ops">${g.o.map(([lab, a], oi) =>
-    `<button data-g="${gi}" data-o="${oi}">${esc(L === 'de' ? optDe(g.n, lab) : lab)}<small>${chf(r2(m.p + a + gs.reduce((s, gg, i) => i === gi ? s : s + Math.min(...gg.o.map(x => x[1])), 0)))}</small></button>`).join('')}</div></div>`).join('');
+  $('#oG').innerHTML = gs.map((g, gi) => `<div class="grp"><b>${esc(g.n ? (L === 'de' ? optDe('', g.n) + ' · ' + g.n : g.n + ' · ' + optDe('', g.n)) : tr('pick'))}</b><div class="ops">${g.o.map(([lab, a], oi) =>
+    `<button data-g="${gi}" data-o="${oi}">${iconOf(g.n, lab) ? `<span class="ic">${iconOf(g.n, lab)}</span>` : ''}<span class="ol">${esc(L === 'de' ? optDe(g.n, lab) : lab)}</span><span class="o2">${esc(L === 'de' ? lab : optDe(g.n, lab))}</span><small>${chf(r2(m.p + a + gs.reduce((s, gg, i) => i === gi ? s : s + Math.min(...gg.o.map(x => x[1])), 0)))}</small></button>`).join('')}</div></div>`).join('');
   optUpd(); $('#opt').classList.add('on');
 }
 function optUpd() {
@@ -202,7 +210,7 @@ function addLine(m, v, q) {
 // ---- cart
 function paintCart() {
   $('#cT').textContent = tr('your') + ' · ' + tr('tbl') + ' ' + tNo;
-  $('#cL').innerHTML = cart.map((l, i) => `<div class="ln"><div class="l">${esc(lineName(l))}<small>${chf(l.p)}</small></div><div class="stp"><button data-l="${i}" data-d="-1">−</button><span>${l.q}</span><button data-l="${i}" data-d="1">+</button></div><span class="p">${chf(r2(l.p * l.q))}</span></div>`).join('');
+  $('#cL').innerHTML = cart.map((l, i) => `<div class="ln"><div class="l">${esc(lineName(l))}<small>${esc(lineName(l, true))} · ${chf(l.p)}</small></div><div class="stp"><button data-l="${i}" data-d="-1">−</button><span>${l.q}</span><button data-l="${i}" data-d="1">+</button></div><span class="p">${chf(r2(l.p * l.q))}</span></div>`).join('');
   $('#note').placeholder = tr('note');
   $('#cS').textContent = tr('total'); $('#cTot').textContent = chf(r2(cart.reduce((a, l) => a + l.q * l.p, 0)));
   $('#cH').textContent = open ? tr('hint') : tr('closedSend');
@@ -218,7 +226,7 @@ async function send() {
     await api.addOrder(order);
     lastSent = Date.now();
     const prev = JSON.parse(sessionStorage.getItem(SENT_KEY) || '[]'); prev.push({at: Date.now(), items}); sessionStorage.setItem(SENT_KEY, JSON.stringify(prev.slice(-20)));
-    const sentLines = cart.map(l => `<div class="ln"><div class="l">${l.q}× ${esc(lineName(l))}</div><span class="p">${chf(r2(l.p * l.q))}</span></div>`).join('');
+    const sentLines = cart.map(l => `<div class="ln"><div class="l">${l.q}× ${esc(lineName(l))}<small>${esc(lineName(l, true))}</small></div><span class="p">${chf(r2(l.p * l.q))}</span></div>`).join('');
     cart = []; $('#note').value = '';
     $('#cart').classList.remove('on');
     $('#dT').textContent = tr('thanks'); $('#dH').textContent = tr('thanksH') + ' ' + tr('hint'); $('#dOk').textContent = tr('more');
@@ -234,7 +242,7 @@ async function send() {
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) { if (e.target.classList.contains('sh')) e.target.classList.remove('on'); return }
   if (t.hasAttribute('data-close')) { t.closest('.sh').classList.remove('on'); return }
-  if (t.id === 'lang') { L = L === 'de' ? 'th' : 'de'; localStorage.setItem('qr_lang', L); paintAll(); return }
+  if (t.id === 'lang') { L = L === 'de' ? 'th' : 'de'; localStorage.setItem('qr_lang2', L); paintAll(); return }
   if (t.dataset.c) { cat = t.dataset.c; paintCats(); paintGrid(); scrollTo({top: 0}); return }
   if (t.classList.contains('it')) { const m = MENU.items.find(x => x.id === t.dataset.id); if (m && !sold.has(m.id)) openItem(m); return }
   if (t.dataset.g) { cur.ch[+t.dataset.g] = +t.dataset.o; optUpd(); return }
