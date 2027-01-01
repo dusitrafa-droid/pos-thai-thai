@@ -36,6 +36,9 @@ header button.warn{background:var(--gold);color:#1d1603;border-color:var(--gold)
 .who a{color:var(--g2);text-decoration:none;font-weight:600}
 .strip .mini{background:var(--g);color:#fff;border-radius:8px;padding:3px 9px;font-size:13px;margin-left:4px}
 #later{border-color:var(--gold)}
+#paywait{border-color:var(--red)}
+.strip .mini.red{background:var(--red)}
+.strip a{color:var(--g2);font-weight:600;text-decoration:none}
 .strip .q{background:var(--soft);border-radius:999px;padding:3px 10px;font-weight:600}
 #ready{margin:10px 16px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
 .rd{background:var(--g);color:#fff;border-radius:14px;padding:10px 14px;display:flex;gap:12px;align-items:center}
@@ -120,6 +123,7 @@ h4{margin:6px 16px 0;font-family:Prompt,sans-serif;font-weight:500;color:var(--m
   <div id="err"></div>
   <section id="tables"></section>
   <section id="ready"></section>
+  <div class="strip" id="paywait" hidden></div>
   <div class="strip" id="later" hidden></div>
   <div class="strip" id="wait" hidden></div>
   <h4 id="hFeed"></h4>
@@ -150,7 +154,8 @@ h4{margin:6px 16px 0;font-family:Prompt,sans-serif;font-weight:500;color:var(--m
   <div class="stp2"><span>โชว์บนจอพร้อมกัน<br><small style="color:var(--mut)">คิวที่เหลือขึ้นเป็นแถบ "รอคิว"</small></span><button data-wshow="-1">−</button><b id="wShow"></b><button data-wshow="1">+</button></div>
   <div class="stp2"><span>เวลาเตรียมอาหาร (นาที)<br><small style="color:var(--mut)">เวลารับเร็วสุดที่ลูกค้าเลือกได้ และเวลาที่ออเดอร์ล่วงหน้าขึ้นจอ</small></span><button data-wprep="-5">−</button><b id="wPrep"></b><button data-wprep="5">+</button></div>
   <div class="stp2"><span>รับสั่งล่วงหน้าถึง (ปิดครัว)<br><small style="color:var(--mut)">ลูกค้าเลือกเวลารับได้ถึงเวลานี้ของวันนี้</small></span><button data-wclose="-30">−</button><b id="wClose" style="min-width:70px"></b><button data-wclose="30">+</button></div>
-  <div class="stp2"><span>ให้ลูกค้าเลือกเวลารับ</span><button id="wPre" style="width:auto;padding:0 16px;font-size:16px"></button></div>
+  <div class="stp2"><span>🏠 รับออเดอร์สั่งจากบ้าน (จ่าย TWINT ก่อน)<br><small style="color:var(--mut)" id="wHomeH"></small></span><button id="wHome" style="width:auto;padding:0 16px;font-size:16px"></button></div>
+  <div class="stp2"><span>ให้ลูกค้าสั่งจากบ้านเลือกเวลารับล่วงหน้าได้</span><button id="wPre" style="width:auto;padding:0 16px;font-size:16px"></button></div>
   <p style="color:var(--mut);font-size:14px;margin:6px 0 0" id="wInfo"></p>
   <div class="act"><button id="wReset">เริ่มนับคิวใหม่จาก 1</button><button class="pri" data-close>เสร็จ</button></div>
 </div></div>
@@ -164,6 +169,7 @@ h4{margin:6px 16px 0;font-family:Prompt,sans-serif;font-weight:500;color:var(--m
 
 <script type="module">
 import api, {TEST, TABLES, dayStart, QDEF, today, pickMs} from '../shared/backend.js';
+import PAY from '../shared/pay.js';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const r2 = n => Math.round(n * 100) / 100;
@@ -187,16 +193,20 @@ function beep() {
 async function keepAwake() { try { if ('wakeLock' in navigator) lock = await navigator.wakeLock.request('screen') } catch {} }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && soundOn) keepAwake() });
 function startSound() { soundOn = true; ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); keepAwake(); $('#start').hidden = true; paintHead(); beep() }
-setInterval(() => { if (visible().some(o => o.st === 'new') || later().some(o => o.st === 'new')) beep(); paint(); syncQueue() }, 20000);   // keep ringing until someone taps "รับแล้ว"
+setInterval(() => { if (visible().some(o => o.st === 'new') || later().some(o => o.st === 'new')) beep();   // unpaid home orders ring once, on arrival
+  paint(); syncQueue() }, 20000);   // keep ringing until someone taps "รับแล้ว"
 
 function paintHead() { const b = $('#bSound'); b.textContent = soundOn ? '🔔 เสียงเปิดอยู่' : '🔇 เปิดเสียง'; b.classList.toggle('warn', !soundOn) }
 const active = t => orders.filter(o => o.t === t && o.st !== 'paid' && o.st !== 'void');
 const walkins = () => orders.filter(o => o.t === 0 && (o.st === 'new' || o.st === 'ack' || o.st === 'ready'));
 // pre-orders: they wait aside until it is time to start cooking (pickup time minus prep minutes)
+// ordered from home: nothing is cooked until staff confirm the TWINT payment arrived
+const unpaid = o => o.pay === 'twint' && !o.paid;
+const waitPay = () => walkins().filter(o => unpaid(o) && o.st !== 'ready').sort((a, b) => a.q - b.q);
 const startAt = o => o.pick ? pickMs(o.pick, o.at) - (Q || QDEF).prep * 60e3 : o.at;
 const due = o => startAt(o) <= Date.now();
-const cooking = () => walkins().filter(o => o.st !== 'ready' && due(o)).sort((a, b) => startAt(a) - startAt(b) || a.q - b.q);
-const later = () => walkins().filter(o => o.st !== 'ready' && !due(o)).sort((a, b) => startAt(a) - startAt(b));
+const cooking = () => walkins().filter(o => o.st !== 'ready' && !unpaid(o) && due(o)).sort((a, b) => startAt(a) - startAt(b) || a.q - b.q);
+const later = () => walkins().filter(o => o.st !== 'ready' && !unpaid(o) && !due(o)).sort((a, b) => startAt(a) - startAt(b));
 // on screen: every table order, plus the first few walk-in tickets; mixed by the time they came in
 const visible = () => [...orders.filter(o => o.t > 0 && (o.st === 'new' || o.st === 'ack')), ...cooking().slice(0, (Q || QDEF).show)].sort((a, b) => a.at - b.at);
 const who = o => { const c = contacts[o.id]; return c ? `<div class="who">👤 <b>${esc(c.name)}</b> · <a href="tel:${esc(c.phone.replace(/[^+0-9]/g, ''))}">📞 ${esc(c.phone)}</a></div>` : '' };
@@ -211,7 +221,12 @@ function paint() {
       <div class="bs">${op ? `<button data-bill="${t}">ดูบิล</button>` : `<button class="pri" data-open="${t}">เปิดโต๊ะ</button>`}${op && !a.length ? `<button data-shut="${t}">ปิด</button>` : ''}</div></div>`;
   }).join('') + wkCard();
   const rd = walkins().filter(o => o.st === 'ready').sort((a, b) => a.q - b.q);
-  $('#ready').innerHTML = rd.map(o => `<div class="rd"><span class="no">#${o.q}</span><span class="tx"><b>พร้อมรับ · ${chf(o.total)}${contacts[o.id] ? ' · ' + esc(contacts[o.id].name) : ''}${o.pick ? ' · ⏰' + esc(o.pick) : ''}</b>${o.items.map(x => x.q + '× ' + esc(x.th) + (x.v ? ' (' + esc(x.v) + ')' : '')).join(', ')}</span><button data-paid="${esc(o.id)}">คิดเงินแล้ว ✓</button></div>`).join('');
+  $('#ready').innerHTML = rd.map(o => `<div class="rd"><span class="no">#${o.q}</span><span class="tx"><b>พร้อมรับ · ${chf(o.total)}${contacts[o.id] ? ' · ' + esc(contacts[o.id].name) : ''}${o.pick ? ' · ⏰' + esc(o.pick) : ''}</b>${o.items.map(x => x.q + '× ' + esc(x.th) + (x.v ? ' (' + esc(x.v) + ')' : '')).join(', ')}</span><button data-paid="${esc(o.id)}">${o.pay === 'twint' ? 'ลูกค้ารับแล้ว ✓' : 'คิดเงินแล้ว ✓'}</button></div>`).join('');
+  const wp = waitPay();
+  $('#paywait').hidden = !wp.length;
+  $('#paywait').innerHTML = `<b>💳 รอเงิน TWINT ${wp.length}</b>` + wp.map(o => { const c = contacts[o.id] || {};
+    return `<span class="q">#${o.q} · <b>${chf(o.total)}</b> · อ้างอิง THAI #${o.q}${c.name ? ' · ' + esc(c.name) : ''}${c.phone ? ` · <a href="tel:${esc(c.phone.replace(/[^+0-9]/g, ''))}">📞 ${esc(c.phone)}</a>` : ''}${o.pick ? ' · ⏰' + esc(o.pick) : ''} <button class="mini" data-gotpay="${esc(o.id)}">ได้รับเงินแล้ว</button> <button class="mini red" data-void="${esc(o.id)}">ยกเลิก</button></span>` }).join('')
+    + '<span style="color:var(--mut);font-size:14px">เช็กยอดในแอป TWINT แล้วกด "ได้รับเงินแล้ว" ออเดอร์จึงจะเข้าคิวทำอาหาร</span>';
   const ck = cooking(), rest = ck.slice((Q || QDEF).show);
   const lt = later();
   $('#later').hidden = !lt.length;
@@ -223,7 +238,7 @@ function paint() {
   $('#feed').innerHTML = live.map(o => {
     const n = o.items.reduce((s, x) => s + x.q, 0);
     const W = o.t === 0;
-    return `<article class="oc ${o.st}${W ? ' wk' : ''}"><div class="hd"><h2>${W ? 'คิว #' + o.q : 'โต๊ะ ' + o.t}</h2>${W ? '<span class="tag w">🛍️ กลับบ้าน</span>' : ''}${o.pick ? `<span class="tag a">⏰ รับ ${esc(o.pick)}</span>` : ''}<span class="tag${o.st === 'ack' ? ' a' : ''}">${o.st === 'new' ? 'ใหม่!' : 'กำลังทำ'}</span><span class="tm">${clock(o.at)} · ${ago(o.at)}</span></div>
+    return `<article class="oc ${o.st}${W ? ' wk' : ''}"><div class="hd"><h2>${W ? 'คิว #' + o.q : 'โต๊ะ ' + o.t}</h2>${W ? (o.mode === 'home' ? '<span class="tag w">🏠 สั่งจากบ้าน</span>' + (o.paid ? '<span class="tag w">💳 จ่ายแล้ว</span>' : '') : '<span class="tag w">🛍️ Walk-in</span>') : ''}${o.pick ? `<span class="tag a">⏰ รับ ${esc(o.pick)}</span>` : ''}<span class="tag${o.st === 'ack' ? ' a' : ''}">${o.st === 'new' ? 'ใหม่!' : 'กำลังทำ'}</span><span class="tm">${clock(o.at)} · ${ago(o.at)}</span></div>
       <ul>${o.items.map(x => `<li><b>${x.q}×</b><span>${lineTxt(x)}<small>${esc(x.de)}${x.vde ? ' · ' + esc(x.vde) : ''}</small></span></li>`).join('')}</ul>
       ${W ? who(o) : ''}
       ${o.note ? `<div class="nt">📝 ${esc(o.note)}</div>` : ''}
@@ -234,12 +249,12 @@ function paint() {
 function wkCard() {
   if (qErr) return `<div class="tc wk"><h3>🛍️ Walk-in<small>กลับบ้าน</small></h3><div class="st">⚠️ ยังใช้ไม่ได้: ต้องวางกฎ Firebase ชุดใหม่ก่อน</div></div>`;
   const q = Q || QDEF, used = walkins().length;
-  return `<div class="tc wk${q.open ? ' open' : ''}${cooking().some(o => o.st === 'new') ? ' new' : ''}"><h3>🛍️ Walk-in<small>กลับบ้าน</small></h3>
-    <div class="st">${q.open ? (used >= q.max ? '🔴 คิวเต็ม' : '🟢 เปิดรับคิว') : '⚪ ปิดอยู่'} · ใช้ ${used}/${q.max}</div>
+  return `<div class="tc wk${q.open || q.home ? ' open' : ''}${cooking().some(o => o.st === 'new') ? ' new' : ''}"><h3>🛍️ Walk-in<small>+ 🏠 สั่งจากบ้าน</small></h3>
+    <div class="st">${used >= q.max && (q.open || q.home) ? '🔴 คิวเต็ม · ' : ''}🛍️ ${q.open ? '🟢' : '⚪'} · 🏠 ${q.home ? '🟢' : '⚪'} · ใช้ ${used}/${q.max}</div>
     <div class="tot" style="font-size:14px">บนจอ ${q.show} · ล่าสุด #${q.n || 0}${later().length ? ' · ⏰' + later().length : ''}</div>
-    <div class="bs">${q.open ? '<button data-wk="0">ปิดรับ</button>' : '<button class="pri" data-wk="1">เปิดรับ</button>'}<button data-wset>⚙️</button></div></div>`;
+    <div class="bs">${q.open ? '<button data-wk="0">ปิด Walk-in</button>' : '<button class="pri" data-wk="1">เปิด Walk-in</button>'}<button data-wset>⚙️</button></div></div>`;
 }
-function paintWset() { const q = Q || QDEF; $('#wMax').textContent = q.max; $('#wShow').textContent = q.show; $('#wPrep').textContent = q.prep; $('#wClose').textContent = q.close; $('#wPre').textContent = q.pre ? '✅ เปิดอยู่' : '⚪ ปิดอยู่'; const u = walkins().length;
+function paintWset() { const q = Q || QDEF; $('#wMax').textContent = q.max; $('#wShow').textContent = q.show; $('#wPrep').textContent = q.prep; $('#wClose').textContent = q.close; $('#wPre').textContent = q.pre ? '✅ เปิดอยู่' : '⚪ ปิดอยู่'; $('#wHome').textContent = q.home ? '✅ เปิดอยู่' : '⚪ ปิดอยู่'; $('#wHomeH').textContent = PAY.twintQR || PAY.twintLink ? 'ลูกค้าเห็น QR TWINT ของร้านหลังกดสั่ง' : '⚠️ ยังไม่ได้ใส่ QR TWINT ของร้าน ตอนนี้เปิดได้เพื่อทดสอบเท่านั้น'; const u = walkins().length;
   $('#wInfo').textContent = `ตอนนี้ใช้อยู่ ${u} คิว · เลขล่าสุด #${q.n || 0}` + (u ? ' · เริ่มนับใหม่ได้เมื่อไม่มีคิวค้าง' : ''); $('#wReset').disabled = !!u }
 // keep the public queue doc in step with the real orders: the numbers waiting, the ones ready, and how many places are used
 let syncing = false, loaded = false, qErr = false;
@@ -290,6 +305,8 @@ document.addEventListener('click', e => {
   else if (d.wmax) { const q = Q || QDEF; act(api.setQueue({max: Math.max(1, Math.min(30, q.max + +d.wmax))})) }
   else if (d.wprep) { const q = Q || QDEF; act(api.setQueue({prep: Math.max(5, Math.min(90, q.prep + +d.wprep))})) }
   else if (d.wclose) { const q = Q || QDEF, [h, m] = q.close.split(':').map(Number), v = Math.max(600, Math.min(1410, h * 60 + m + +d.wclose)); act(api.setQueue({close: String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0')})) }
+  else if (t.id === 'wHome') { const q = Q || QDEF; if (q.home || PAY.twintQR || PAY.twintLink || confirm('ยังไม่มี QR TWINT ของร้าน เปิดเพื่อทดสอบเท่านั้นใช่ไหม?')) act(api.setQueue({home: !q.home})) }
+  else if (d.gotpay) { const o = orders.find(x => x.id === d.gotpay); if (o && confirm(`ได้รับเงิน TWINT ${chf(o.total)} จากคิว #${o.q} แล้วใช่ไหม?`)) act(api.setOrder(d.gotpay, {paid: true})) }
   else if (t.id === 'wPre') { const q = Q || QDEF; act(api.setQueue({pre: !q.pre})) }
   else if (d.wshow) { const q = Q || QDEF; act(api.setQueue({show: Math.max(1, Math.min(15, q.show + +d.wshow))})) }
   else if (t.id === 'wReset') { if (!walkins().length && confirm('เริ่มนับเลขคิวใหม่จาก 1?')) act(api.fixQueue(() => ({n: 0, fin: 0, last: '', day: today(), act: [], ready: []}))) }

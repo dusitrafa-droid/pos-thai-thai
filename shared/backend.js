@@ -3,7 +3,7 @@ import CFG from './firebase-config.js';
 export const TEST = !CFG || !CFG.apiKey || CFG.apiKey.startsWith('PASTE');
 export const TABLES = [[1,2],[2,2],[3,2],[4,2],[5,2]];          // [table, seats]; 4 and 5 can be pushed together
 export const WALKIN = 0;                                          // table number 0 = walk-in / take-away queue
-export const QDEF = {open:false, max:10, show:5, n:0, fin:0, last:'', day:'', act:[], ready:[], pre:true, close:'21:00', prep:20};
+export const QDEF = {home:false, open:false, max:10, show:5, n:0, fin:0, last:'', day:'', act:[], ready:[], pre:true, close:'21:00', prep:20};
 // a pickup time "HH:MM" as today's timestamp (restaurant day)
 export const pickMs = (hm, ref = Date.now()) => { const [h, m] = String(hm).split(':').map(Number), d = new Date(ref); d.setHours(h, m, 0, 0); return d.getTime() };
 export const today = () => { const d = new Date(Date.now() - 6*3600e3); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate() };
@@ -19,12 +19,12 @@ async function firebase(cfg){
     // Walk-in: take the next queue number and add the order in one transaction; the rules check both together.
     addWalkin: (o, contact) => fs.runTransaction(db, async tx => {
       const qr = fs.doc(db,'queue','now'), q = await tx.get(qr), d = q.exists() ? q.data() : null;
-      if (!d || !d.open) throw Object.assign(new Error('closed'), {code:'q-closed'});
+      if (!d || !(o.mode === 'home' ? d.home : d.open)) throw Object.assign(new Error('closed'), {code:'q-closed'});
       if (d.n - d.fin >= d.max) throw Object.assign(new Error('full'), {code:'q-full'});
       const ref = fs.doc(fs.collection(db,'orders')), n = d.n + 1;
       tx.update(qr, {n, last: ref.id});
       tx.set(ref, {...o, t: 0, q: n, st:'new', at: fs.serverTimestamp()});
-      tx.set(fs.doc(db,'contacts',ref.id), {...contact, at: fs.serverTimestamp()});   // name + phone: only staff can read
+      if (contact) tx.set(fs.doc(db,'contacts',ref.id), {...contact, at: fs.serverTimestamp()});   // name + phone: only staff can read
       return {id: ref.id, q: n};
     }),
     watchContacts: (since, cb, err) => fs.onSnapshot(fs.query(fs.collection(db,'contacts'), fs.where('at','>=',fs.Timestamp.fromMillis(since))),
@@ -65,10 +65,10 @@ function testMode(){
     },
     addWalkin: async (o, contact) => {
       const d = {...QDEF, ...rd('q', {})};
-      if (!d.open) throw Object.assign(new Error('closed'), {code:'q-closed'});
+      if (!(o.mode === 'home' ? d.home : d.open)) throw Object.assign(new Error('closed'), {code:'q-closed'});
       if (d.n - d.fin >= d.max) throw Object.assign(new Error('full'), {code:'q-full'});
       const id = 'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), n = d.n + 1;
-      wr('q', {...rd('q', {}), n, last:id}); wr('c', {...rd('c', {}), [id]: {...contact, at:Date.now()}}); wr('o', [...rd('o', []), {...o, t:0, q:n, st:'new', id, at:Date.now()}]);
+      wr('q', {...rd('q', {}), n, last:id}); if (contact) wr('c', {...rd('c', {}), [id]: {...contact, at:Date.now()}}); wr('o', [...rd('o', []), {...o, t:0, q:n, st:'new', id, at:Date.now()}]);
       return {id, q:n};
     },
     watchContacts: (since, cb) => sub('c', () => cb(rd('c', {}))),

@@ -14,7 +14,8 @@ service cloud.firestore {
       return /databases/$(database)/documents/queue/now;
     }
     function orderOk(d) {
-      return d.keys().hasOnly(['t','q','items','note','total','lang','st','at','pick','pay'])
+      return d.keys().hasOnly(['t','q','items','note','total','lang','st','at','pick','pay','mode'])
+        && (!('mode' in d) || d.mode in ['walk', 'home'])
         && (!('pay' in d) || d.pay in ['counter', 'twint'])
         && (!('pick' in d) || (d.pick is string && d.pick.matches('^[0-2][0-9]:[0-5][0-9]$')))
         && d.keys().hasAll(['t','items','note','total','st','at'])
@@ -41,7 +42,11 @@ service cloud.firestore {
           && get(qPath()).data.n == request.resource.data.q - 1
           && getAfter(qPath()).data.n == request.resource.data.q
           && getAfter(qPath()).data.last == id
-          && existsAfter(/databases/$(database)/documents/contacts/$(id))));
+          // walk-in (in the shop): pay at the counter. From home: pay by TWINT first, name and phone required.
+          && (request.resource.data.get('mode', 'walk') == 'walk'
+            ? get(qPath()).data.open == true && request.resource.data.get('pay', 'counter') == 'counter'
+            : get(qPath()).data.get('home', false) == true && request.resource.data.get('pay', '') == 'twint'
+              && existsAfter(/databases/$(database)/documents/contacts/$(id)))));
       // A walk-in guest may follow their own ticket, by its secret id. Nobody else can list orders.
       allow get: if isStaff() || resource.data.t == 0;
       allow list, update, delete: if isStaff();
@@ -51,7 +56,7 @@ service cloud.firestore {
       allow read: if true;
       allow create, delete: if isStaff();
       allow update: if isStaff() || (qd == 'now'
-        && resource.data.open == true
+        && (resource.data.open == true || resource.data.get('home', false) == true)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'last'])
         && request.resource.data.n == resource.data.n + 1
         && request.resource.data.n - resource.data.fin <= resource.data.max
