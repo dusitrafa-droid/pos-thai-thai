@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Thai Thai POS</title>
-<meta name="claude:search" content="ระบบขายหน้าร้าน (POS) สำหรับร้านอาหารไทย: กดเมนูลงบิล เลือกทานที่ร้านหรือกลับบ้าน รับเงินสด บัตร หรือ TWINT แล้วบันทึกการขาย ดูรายการบิลย้อนหลัง ยกเลิกบิล และสรุปยอดขายรายวัน รายสัปดาห์ รายเดือน พร้อมกราฟ เมนูขายดี และแก้ไขราคาเมนูได้ หน้าตาเป็นแอปแคชเชียร์สีเขียวเข้มกับทอง คล้ายเครื่องคิดเงินบนแท็บเล็ต">
+<meta name="claude:search" content="ระบบขายหน้าร้าน (POS) สำหรับร้านอาหารไทย: กดเมนูลงบิล เลือกทานที่ร้านหรือกลับบ้าน รับเงินสด บัตร หรือ TWINT แล้วบันทึกการขาย ดูรายการบิลย้อนหลัง ยกเลิกบิล และสรุปยอดขายรายวัน รายสัปดาห์ รายเดือน พร้อมกราฟ เมนูขายดี และแก้ไขราคาเมนูได้ หน้าตาเป็นแอปแคชเชียร์สีเขียวเข้มกับทอง คล้ายเครื่องคิดเงินบนแท็บเล็ต · ลงเวลาเข้างาน พัก ออกงานด้วยรหัส · ตารางงานรายสัปดาห์ตาม % งาน พร้อมรายงาน PDF สำหรับคนทำบัญชี">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -117,6 +117,14 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 .nowr{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.nowr:last-child{border:0}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#2e9d5b;margin-inline-end:8px}
 .srow{display:grid;grid-template-columns:minmax(0,1.6fr) 100px 170px 140px 190px 44px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.sdet{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;padding:2px 0 8px}.sdet label{display:grid;gap:2px;font-size:12.5px;color:var(--mut)}.sdet input,.sdet select{min-height:40px}.sdet input[data-f=pct]{width:84px}
+.dchips{display:flex;gap:4px;flex-wrap:wrap}.dchips button{min-width:42px;min-height:40px;border-radius:8px;background:var(--soft);font-weight:600}.dchips button.on{background:var(--g);color:#fff}
+.kio{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.kio button{min-height:80px;border-radius:14px;font:600 19px Prompt,sans-serif;color:#fff}.kio .k1{background:#1f7a45}.kio .k2{background:#c49a2c;color:#1d1606}.kio .k3{background:#2a7ab8}.kio .k4{background:#b3261e}
+.pl{min-width:1020px}.pl th,.pl td{padding:6px 5px;font-size:14px}.pl th.td{color:var(--g2)}.pl td.name{min-width:130px}
+.pc button,.pc>div{width:100%;min-height:60px;border-radius:10px;border:1px dashed var(--line);background:none;text-align:left;padding:6px 7px;display:grid;gap:2px;font-size:14px;align-content:start}
+.pc.wd button,.pc.wd>div{background:var(--soft);border-style:solid}.pc small{font-size:12.5px;color:var(--mut)}.pc small.ac{color:var(--g2);font-weight:600}.pc small.op{color:#b7791f}
+.pl td.up{color:#b7791f;font-weight:600}.pl td.dn{color:var(--red);font-weight:600}.pl tr.tot td{font-weight:600;background:var(--soft)}
+.bar2[hidden],span[hidden]{display:none!important}
 .warnb{background:light-dark(#fff4d6,#3a2f0f);border:1px solid #e0bd5a;border-radius:12px;padding:12px 14px;margin-bottom:14px}
 #se .card{max-width:440px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:#0f3d25;color:#fff;padding:12px 20px;border-radius:12px;border-left:5px solid var(--gold);transition:.25s;z-index:50;max-width:92vw}
@@ -132,7 +140,7 @@ textarea{font:inherit;font-size:16px;padding:8px 12px;border:1px solid var(--lin
 @media(max-width:960px){.pos{grid-template-columns:minmax(0,1fr)}.bill{position:static}.two{grid-template-columns:minmax(0,1fr)}
 .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15;background:#0f3d25;color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));justify-content:space-between;align-items:center;gap:10px}
 .mbar.hide{display:none}}
-@media(max-width:600px){.top{padding:8px 12px}nav{margin:0;width:100%;gap:2px}nav a{flex:1;justify-content:center;padding:8px 2px;font-size:15px}.srow{grid-template-columns:minmax(0,1fr) 88px}.srow [data-f=bd]{grid-column:1/-1}.srow select,.srow .acts{grid-column:1/-1}.srow.mut{display:none}.srow>span:empty{display:none}.srow>span{grid-column:1/-1}.pad{grid-template-columns:repeat(3,68px)}.pad button{height:68px}
+@media(max-width:600px){.kio{grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding:8px 12px}nav{margin:0;width:100%;gap:2px}nav a{flex:1;justify-content:center;padding:8px 2px;font-size:15px}.srow{grid-template-columns:minmax(0,1fr) 88px}.srow [data-f=bd]{grid-column:1/-1}.srow select,.srow .acts{grid-column:1/-1}.srow.mut{display:none}.srow>span:empty{display:none}.srow>span{grid-column:1/-1}.pad{grid-template-columns:repeat(3,68px)}.pad button{height:68px}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mrow{grid-template-columns:64px minmax(0,1fr) 88px}.mrow .ph{width:64px}.mrow select,.mrow .acts{grid-column:1/-1}.mrow .acts{justify-content:flex-start}.addrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .bar2 h2{font-size:24px;width:100%}
 table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
@@ -148,6 +156,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <a href="#pos" data-v="pos">ขาย</a>
     <a href="#history" data-v="history">บิล</a>
     <a href="#time" data-v="time">เวลา</a>
+    <a href="#plan" data-v="plan">ตาราง</a>
     <a href="#summary" data-v="summary" data-admin>สรุป</a>
     <a href="#menu" data-v="menu" data-admin>เมนู</a>
     <a href="#team" data-v="team" data-admin>ทีม</a>
@@ -242,6 +251,9 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <input type="color" id="ncC" value="#2e8b57" aria-label="สีหมวด"><label class="f" style="flex:1 1 220px">ชื่อหมวด<input type="text" id="ncN" required placeholder="เช่น เมนูพิเศษประจำวัน"></label><button class="btn pri">เพิ่มหมวด</button></form>
 </section>
 <section class="view" id="v-time">
+  <div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 10px">ลงเวลาด้วยรหัส</h3>
+    <div class="kio"><button data-pk="in" class="k1">▶ เข้างาน</button><button data-pk="bs" class="k2">☕ เริ่มพัก</button><button data-pk="be" class="k3">↩ จบพัก</button><button data-pk="out" class="k4">■ ออกงาน</button></div>
+    <p class="mut" style="margin:8px 0 0;font-size:14px">กดปุ่ม แล้วใส่รหัส 4 หลักของตัวเอง ใช้ iPad เครื่องนี้ได้ทุกคน ไม่ต้องเปลี่ยนผู้ใช้ · เวลาพักไม่นับเป็นชั่วโมงทำงาน</p></div>
   <div class="two">
     <div class="card tc"><span class="mut" id="tToday"></span><h2 id="tName"></h2><p id="tStat" style="margin:0;font-size:18px"></p>
       <button class="btn big" id="tBtn"></button><p class="mut" style="margin:0;font-size:14px">ไม่ใช่คุณ? กดชื่อที่มุมบนเพื่อเปลี่ยนผู้ใช้</p></div>
@@ -256,6 +268,13 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <table class="stack"><thead><tr><th>วันที่</th><th>ชื่อ</th><th>เข้า</th><th>ออก</th><th class="num">ชั่วโมง</th><th></th></tr></thead><tbody id="tList"></tbody></table></div>
 </section>
 
+<section class="view" id="v-plan">
+  <div class="bar2"><h2>ตารางงาน</h2><button class="btn" id="pPrev" aria-label="สัปดาห์ก่อน">‹</button><button class="btn" id="pNow">สัปดาห์นี้</button><button class="btn" id="pNext" aria-label="สัปดาห์ถัดไป">›</button><span class="mut" id="pRange"></span></div>
+  <div class="bar2" data-admin><button class="btn" id="pAuto">เติมตามวันทำงาน</button><button class="btn" id="pCopy">คัดลอกจากสัปดาห์ก่อน</button><button class="btn dan" id="pClr">ล้างสัปดาห์นี้</button><span style="flex:1"></span><button class="btn gold" id="pPdf">ดาวน์โหลดรายงาน PDF</button><button class="btn" id="pCsv">คัดลอก CSV</button></div>
+  <div class="card scroll"><table class="pl"><thead id="pHead"></thead><tbody id="pBody"></tbody></table></div>
+  <p class="mut" style="font-size:14px;margin:10px 0 0">ช่องสีเทา = วันทำงานประจำของคนนั้น · ตัวหนา = เวลาตามตาราง · <span style="color:var(--g2);font-weight:600">✓ สีเขียว</span> = เวลาที่ลงจริง (หักพักแล้ว) · <b>ตามสัญญา</b> = % งาน × ชั่วโมงเต็มเวลา · <b>ต่าง</b> = ทำจริง − ตามสัญญา<span data-admin> · แตะช่องเพื่อใส่หรือแก้กะ</span></p>
+</section>
+
 <section class="view" id="v-team">
   <div class="bar2"><h2>พนักงานและรหัสเข้าใช้</h2><button class="btn pri" id="stAdd">+ เพิ่มพนักงาน</button></div>
   <div class="warnb" id="pinWarn" hidden></div>
@@ -267,6 +286,8 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer;position:relative">กู้คืนจากไฟล์…<input type="file" id="bkIn" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
     <p class="mut" id="bkMsg" style="margin:0;font-size:14px" role="status"></p>
     <p class="mut" style="margin:0;font-size:14px">การกู้คืนจะ<b>รวม</b>บิลและเวลาทำงานจากไฟล์เข้ากับข้อมูลปัจจุบัน (ไม่ลบของที่มีอยู่) ส่วนเมนู รายชื่อพนักงาน และข้อความใบเสร็จ จะถูกแทนที่ด้วยข้อมูลในไฟล์ · ไฟล์สำรองมีรหัสพนักงานอยู่ด้วย ควรเก็บไว้ในที่ปลอดภัย</p></div>
+  <div class="card" style="margin-bottom:14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end"><label class="f" style="max-width:280px">ชั่วโมงทำงานเต็มเวลา (100%) ต่อสัปดาห์<input type="number" id="fullH" min="10" max="60" step="0.5"></label>
+    <p class="mut" style="margin:0;font-size:14px;flex:1;min-width:240px">ใช้คำนวณชั่วโมงตามสัญญาของแต่ละคน เช่น ทำงาน 20% ของ 42 ชม. = 8.4 ชม./สัปดาห์ · ตรวจตัวเลขนี้กับคนทำบัญชีหรือสัญญาจ้างอีกครั้ง</p></div>
   <div class="card"><div class="srow mut" style="font-size:13px;padding-top:0"><span>ชื่อ</span><span>รหัส</span><span>วันเกิด</span><span>สิทธิ์</span><span></span><span></span></div><div id="stList"></div></div>
 </section>
 </main>
@@ -284,8 +305,17 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <label class="f">วันที่เข้างาน<input type="date" id="seD" required></label>
   <div class="row"><label class="f" style="flex:1">เวลาเข้า<input type="time" id="seI" required></label><label class="f" style="flex:1">เวลาออก<input type="time" id="seO"></label></div>
   <p class="mut" style="margin:0;font-size:14px">เว้นเวลาออกว่างไว้ = ยังทำงานอยู่ · ถ้าเวลาออกน้อยกว่าเวลาเข้า ระบบนับเป็นวันถัดไป</p>
+  <label class="f">พักรวม (นาที)<input type="number" id="seB" min="0" max="600" step="5"></label>
   <label class="f">หมายเหตุ<input type="text" id="seN" maxlength="120"></label>
   <div class="row"><button type="button" class="btn dan" id="seDel">ลบรายการ</button><span style="display:flex;gap:8px"><button type="button" class="btn" id="seX">ยกเลิก</button><button class="btn pri">บันทึก</button></span></div></form></div>
+<div class="lock" id="pk"><div class="lk"><h2 id="pkT"></h2><div class="dots" id="pkDots"></div>
+  <div class="pad" id="pkPad"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" class="sm" data-k="c">ล้าง</button><button type="button" data-k="0">0</button><button type="button" class="sm" data-k="b" aria-label="ลบ">⌫</button></div>
+  <p id="pkMsg"></p><button type="button" class="btn" id="pkX" style="background:none;color:#fff;border-color:#ffffff66">ยกเลิก</button></div></div>
+<div class="ov" id="pe"><form class="card" id="peF"><h3 id="peT" style="margin:0"></h3>
+  <div class="row"><label class="f" style="flex:1">เริ่ม<input type="time" id="peS" required></label><label class="f" style="flex:1">เลิก<input type="time" id="peE" required></label></div>
+  <label class="f">พัก (นาที)<input type="number" id="peB" min="0" max="240" step="5"></label>
+  <p class="mut" style="margin:0;font-size:14px" id="peH"></p>
+  <div class="row"><button type="button" class="btn dan" id="peDel">ลบ (วันหยุด)</button><span style="display:flex;gap:8px"><button type="button" class="btn" id="peX">ยกเลิก</button><button class="btn pri">บันทึก</button></span></div></form></div>
 <div class="ov" id="op"><div class="card" style="max-width:560px"><div class="row" style="align-items:flex-start"><div><h3 id="opT" style="margin:0"></h3><span class="mut" id="opD"></span></div><button class="btn" id="opX" aria-label="ปิด">✕</button></div>
 <div id="opG" style="display:grid;gap:12px"></div><button class="btn pri" id="opOk" style="min-height:52px;font-size:18px">เพิ่มลงบิล</button></div></div>
 <div class="ov" id="ov"><div class="card"><p id="ovMsg" style="margin:0;font-size:18px"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="ovNo">ยกเลิก</button><button class="btn pri" id="ovOk">ตกลง</button></div></div></div>
@@ -359,7 +389,11 @@ const lsMenu=cleanMenu(LS.get('tt_menu',null));
 const lsCats=cleanCats(LS.get('tt_cats',null));
 const DEF_STAFF=[['u1','เจ้าของร้าน','1234','admin'],['u2','พนักงาน 2','2580','staff'],['u3','พนักงาน 3','3691','staff'],['u4','พนักงาน 4','4826','staff'],['u5','พนักงาน 5','5173','staff'],
  ['u6','พนักงาน 6','6049','staff'],['u7','พนักงาน 7','7315','staff'],['u8','พนักงาน 8','8462','staff'],['u9','พนักงาน 9','9708','staff'],['u10','พนักงาน 10','1597','staff']].map(([id,name,pin,role])=>({id,name,pin,role,on:true}));
-const cleanStaff=a=>Array.isArray(a)?a.filter(x=>x&&/^[a-z0-9]{1,24}$/.test(x.id)&&typeof x.name==='string'&&/^\d{4}$/.test(x.pin)).map(x=>({id:x.id,name:x.name.slice(0,40),pin:x.pin,role:x.role==='admin'?'admin':'staff',on:x.on!==false,bd:/^\d{4}-\d{2}-\d{2}$/.test(x.bd)?x.bd:''})):null;
+const PERMIT=[['','ไม่ระบุ','–'],['ch','สัญชาติสวิส','CH'],['c','ใบ C','C'],['b','ใบ B','B'],['l','ใบ L','L'],['g','ใบ G (ข้ามแดน)','G'],['f','ใบ F','F'],['n','ใบ N','N'],['pend','รอใบอนุญาต','beantragt']];
+const permOf=p=>PERMIT.find(x=>x[0]===p)||PERMIT[0];
+const cleanStaff=a=>Array.isArray(a)?a.filter(x=>x&&/^[a-z0-9]{1,24}$/.test(x.id)&&typeof x.name==='string'&&/^\d{4}$/.test(x.pin)).map(x=>({id:x.id,name:x.name.slice(0,40),pin:x.pin,role:x.role==='admin'?'admin':'staff',on:x.on!==false,bd:/^\d{4}-\d{2}-\d{2}$/.test(x.bd)?x.bd:'',
+  pct:x.pct!=null&&x.pct!==''&&Number.isFinite(+x.pct)?Math.max(0,Math.min(100,Math.round(+x.pct))):null,days:Array.isArray(x.days)?[...new Set(x.days.map(Number).filter(d=>Number.isInteger(d)&&d>=0&&d<=6))]:[],
+  permit:PERMIT.some(p=>p[0]===x.permit)?x.permit:'',start:/^\d{4}-\d{2}-\d{2}$/.test(x.start)?x.start:'',t0:/^\d{2}:\d{2}$/.test(x.t0)?x.t0:'10:00'})):null;
 const rate=(v,d)=>{const n=+v;return isFinite(n)&&n>=0&&n<=30?Math.round(n*100)/100:d};
 const cleanShop=d=>{d=d&&typeof d==='object'?d:{head:'',foot:'ขอบคุณที่อุดหนุน · Vielen Dank!'};const v=d.vat&&typeof d.vat==='object'?d.vat:{};
   return{head:String(d.head||'').slice(0,400),foot:String(d.foot??'').slice(0,300),vat:{on:!!v.on,no:String(v.no||'').slice(0,40),n:rate(v.n,8.1),r:rate(v.r,2.6)}}};
@@ -373,7 +407,7 @@ const vatOf=o=>o.vat&&Array.isArray(o.vat.rows)?o.vat.rows:S.shop.vat.on?vatCalc
 const mon=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
 const WCUT=mon(new Date(new Date().getFullYear(),new Date().getMonth()-2,1));
 const S={db:null,mode:'wait',cats:lsCats&&lsCats.length?lsCats:clone(CATS),menu:lsMenu?withV2(lsMenu,LS.get('tt_menu_v',1)):clone(DEF),docs:{},mine:LS.get('tt_local',{}),pend:{},chain:{},oldFrom:CUT,
- cart:[],staff:cleanStaff(LS.get('tt_staff',null))||clone(DEF_STAFF),user:LS.get('tt_user',null),work:{},wmine:LS.get('tt_wlocal',{}),wpend:{},wchain:{},wOld:WCUT,tMode:'week',tDate:today(),shop:cleanShop(LS.get('tt_shop',null)),last:null,pics:LS.get('tt_pics',true),assets:null,svc:'dine',pay:'cash',cat:'all',q:'',view:'pos',hDate:today(),sMode:'day',sDate:today(),dl:null};
+ cart:[],staff:cleanStaff(LS.get('tt_staff',null))||cleanStaff(clone(DEF_STAFF)),fullH:+LS.get('tt_fullh',42)||42,plan:LS.get('tt_plan',{}),pDate:today(),user:LS.get('tt_user',null),work:{},wmine:LS.get('tt_wlocal',{}),wpend:{},wchain:{},wOld:WCUT,tMode:'week',tDate:today(),shop:cleanShop(LS.get('tt_shop',null)),last:null,pics:LS.get('tt_pics',true),assets:null,svc:'dine',pay:'cash',cat:'all',q:'',view:'pos',hDate:today(),sMode:'day',sDate:today(),dl:null};
 
 /* ---------- storage ---------- */
 const setSync=(t,w)=>{const c=$('#sync');c.textContent=t;c.classList.toggle('warn',!!w)};
@@ -416,7 +450,8 @@ async function connect(){
     S.work=nw;if(!snap.metadata.fromCache&&wfirst){wfirst=false;for(const k of Object.keys(S.wmine))persistW(k)}
     if(S.view==='time')renderTime();
   },()=>{});
-  db.doc('config/staff').onSnapshot(s=>{const l=s.exists&&cleanStaff(s.data().list);if(l&&l.length){S.staff=l;LS.set('tt_staff',l);applyRole();if(S.view==='team'&&!document.activeElement.closest('#v-team'))renderTeam()}},()=>{});
+  db.doc('config/staff').onSnapshot(s=>{const fh=s.exists&&+s.data().fullH;if(fh>=10&&fh<=60){S.fullH=fh;LS.set('tt_fullh',fh)}const l=s.exists&&cleanStaff(s.data().list);if(l&&l.length){S.staff=l;LS.set('tt_staff',l);applyRole();if(S.view==='team'&&!document.activeElement.closest('#v-team'))renderTeam()}},()=>{});
+  db.collection('plan').where('wk','>=',ymd(addD(new Date(),-400))).onSnapshot(snap=>{for(const d of snap.docs){const v=d.data();if(v&&typeof v.wk==='string'&&v.cells&&typeof v.cells==='object')S.plan[d.id]=v}LS.set('tt_plan',S.plan);if(S.view==='plan'&&!$('#pe').classList.contains('on'))renderPlan()},()=>{});
   db.doc('config/shop').onSnapshot(s=>{const d=s.exists&&s.data();if(d){S.shop=cleanShop(d);LS.set('tt_shop',S.shop);fillShop()}},()=>{});
   db.doc('config/menu').onSnapshot(s=>{const m=s.exists&&cleanMenu(s.data().items);if(m&&m.length){S.menu=withV2(m,+s.data().v||1);LS.set('tt_menu',m);const cs=cleanCats(s.data().cats);if(cs&&cs.length){S.cats=cs;LS.set('tt_cats',cs)}render();if(S.view==='menu'&&!document.activeElement.closest('#v-menu'))renderMenuAdmin()}},()=>{});
 }
@@ -624,6 +659,10 @@ const me=()=>S.staff.find(x=>x.id===S.user&&x.on)||null, isAdmin=()=>me()?.role=
 const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
 const hrs=ms=>{const m=Math.max(0,Math.round(ms/60000));return `${Math.floor(m/60)} ชม. ${pad(m%60)} น.`};
 const allW=()=>Object.assign({},S.work,S.wmine);
+/* breaks: x.br = [{s,e}] from the PIN clock; x.bm = break minutes set by hand in the editor (wins over br) */
+const brMs=(x,now)=>x.bm!=null?x.bm*6e4:(Array.isArray(x.br)?x.br.reduce((t,b)=>t+Math.max(0,(b.e||now)-b.s),0):0);
+const workMs=(x,now)=>Math.max(0,(x.out||now)-x.in-brMs(x,now));
+const onBreak=x=>!!x&&Array.isArray(x.br)&&x.br.some(b=>!b.e);
 function persistW(key){
   LS.set('tt_wlocal',S.wmine);if(!S.db){renderTime();return}
   S.wpend[key]=(S.wpend[key]||0)+1;
@@ -642,34 +681,34 @@ async function ensureW(from){const m=from.slice(0,7);if(!S.db||m>=S.wOld||wLoadi
   try{const s=await S.db.collection('work').where('month','>=',m).where('month','<',S.wOld).get();for(const d of s.docs){const v=d.data();if(v&&v.month)S.work[d.id]=v}S.wOld=m}catch(e){toast('โหลดเวลาทำงานเก่าไม่สำเร็จ',1)}
   wLoading=false;renderTime()}
 function clockToggle(){const u=me();if(!u)return;const op=openOf(u.id),now=Date.now();
-  if(op){editW(op.k,d=>{const x=d.shifts.find(y=>y.id===op.id);if(x)x.out=now});toast(`ออกงาน ${hm(now)} · วันนี้ทำงาน ${hrs(now-op.in)}`)}
+  if(op){editW(op.k,d=>{const x=d.shifts.find(y=>y.id===op.id);if(x){(x.br||[]).forEach(b=>{if(!b.e)b.e=now});x.out=now}});toast(`ออกงาน ${hm(now)} · วันนี้ทำงาน ${hrs(workMs({...op,out:now},now))}`)}
   else{const key=u.id+'_'+mon(new Date(now));editW(key,d=>{d.name=u.name;d.shifts.push({id:now.toString(36)+Math.random().toString(36).slice(2,5),in:now,out:null})});toast(`${u.name} เข้างาน ${hm(now)}`)}}
 function renderTime(){const u=me();if(!u||S.view!=='time')return;const now=Date.now(),op=openOf(u.id);
   $('#tToday').textContent='วันนี้ '+thd(new Date());$('#tName').textContent=u.name;
-  $('#tStat').innerHTML=op?`<span class="dot"></span>ทำงานอยู่ ตั้งแต่ ${hm(op.in)} · ${hrs(now-op.in)}`:'ยังไม่ได้เข้างาน';
+  $('#tStat').innerHTML=op?(onBreak(op)?'☕ พักอยู่ · ':'<span class="dot"></span>ทำงานอยู่ ')+`ตั้งแต่ ${hm(op.in)} · ${hrs(workMs(op,now))}`:'ยังไม่ได้เข้างาน';
   const b=$('#tBtn');b.textContent=op?'ออกงาน':'เข้างาน';b.className='btn big '+(op?'red':'pri');
   const on=S.staff.map(x=>[x,openOf(x.id)]).filter(([,o])=>o);
-  $('#tNow').innerHTML=on.map(([x,o])=>`<div class="nowr"><span><span class="dot"></span>${esc(x.name)}</span><span class="mut num">ตั้งแต่ ${hm(o.in)} · ${hrs(now-o.in)}</span></div>`).join('')||'<p class="empty">ยังไม่มีใครเข้างาน</p>';
+  $('#tNow').innerHTML=on.map(([x,o])=>`<div class="nowr"><span>${onBreak(o)?'☕ ':'<span class="dot"></span>'}${esc(x.name)}${onBreak(o)?' <span class="mut">(พัก)</span>':''}</span><span class="mut num">ตั้งแต่ ${hm(o.in)} · ${hrs(workMs(o,now))}</span></div>`).join('')||'<p class="empty">ยังไม่มีใครเข้างาน</p>';
   const[a,bb]=range(S.tMode,S.tDate),from=ymd(a),to=ymd(bb);ensureW(from);
   $('#tTitle').textContent='ชั่วโมงทำงานราย'+{day:'วัน',week:'สัปดาห์',month:'เดือน'}[S.tMode]+(isAdmin()?'':' ของฉัน');
   $('#tRange').textContent=S.tMode==='day'?thd(a):S.tMode==='week'?thd(a)+' – '+thd(bb):TH_M[a.getMonth()]+' '+a.getFullYear();
   const list=shiftsIn(from,to).filter(x=>isAdmin()||x.sid===u.id),per={};
-  for(const x of list){const p=per[x.sid]||(per[x.sid]={name:x.name,ms:0,n:0,days:new Set()});p.ms+=(x.out||now)-x.in;p.n++;p.days.add(ymd(new Date(x.in)))}
+  for(const x of list){const p=per[x.sid]||(per[x.sid]={name:x.name,ms:0,n:0,days:new Set()});p.ms+=workMs(x,now);p.n++;p.days.add(ymd(new Date(x.in)))}
   const tot=Object.values(per).reduce((s,p)=>s+p.ms,0);
   $('#tSum').innerHTML=Object.values(per).sort((x,y)=>y.ms-x.ms).map(p=>`<tr><td>${esc(p.name)}</td><td class="num">${p.days.size}</td><td class="num">${p.n}</td><td class="num"><b>${hrs(p.ms)}</b> <span class="mut">(${(p.ms/36e5).toFixed(2)})</span></td></tr>`).join('')
     +(Object.keys(per).length>1?`<tr><td><b>รวมทั้งหมด</b></td><td></td><td></td><td class="num"><b>${hrs(tot)}</b></td></tr>`:'')||'<tr><td colspan="4" class="empty">ยังไม่มีเวลาทำงานในช่วงนี้</td></tr>';
   $('#tList').innerHTML=list.slice().reverse().map(x=>{const d=new Date(x.in);return `<tr><td>${TH_D[d.getDay()]} ${d.getDate()} ${TH_M[d.getMonth()]}</td><td>${esc(x.name)}${x.note?`<br><span class="mut" style="font-size:14px">${esc(x.note)}</span>`:''}</td>
-    <td class="num">${hm(x.in)}</td><td class="num">${x.out?hm(x.out)+(ymd(new Date(x.out))!==ymd(d)?' (+1)':''):'<span class="dot"></span>ทำงานอยู่'}</td><td class="num">${hrs((x.out||now)-x.in)}${x.ed?'<br><span class="mut" style="font-size:13px">แก้ไขแล้ว</span>':''}</td>
+    <td class="num">${hm(x.in)}</td><td class="num">${x.out?hm(x.out)+(ymd(new Date(x.out))!==ymd(d)?' (+1)':''):'<span class="dot"></span>ทำงานอยู่'}</td><td class="num">${hrs(workMs(x,now))}${brMs(x,now)?`<br><span class="mut" style="font-size:13px">พัก ${Math.round(brMs(x,now)/6e4)} น.</span>`:''}${x.ed?'<br><span class="mut" style="font-size:13px">แก้ไขแล้ว</span>':''}</td>
     <td>${isAdmin()?`<button class="btn" data-wk="${esc(x.k)}" data-wi="${esc(x.id)}">แก้ไข</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">ไม่มีรายการ</td></tr>';
   const q=v=>`"${String(v).replace(/"/g,'""')}"`;
-  tCsv='ชื่อ,วันที่,เข้า,ออก,ชั่วโมง,หมายเหตุ\n'+list.map(x=>[q(x.name),ymd(new Date(x.in)),hm(x.in),x.out?hm(x.out):'',(((x.out||now)-x.in)/36e5).toFixed(2),q(x.note||'')].join(',')).join('\n');
+  tCsv='ชื่อ,วันที่,เข้า,ออก,พัก (นาที),ชั่วโมง,หมายเหตุ\n'+list.map(x=>[q(x.name),ymd(new Date(x.in)),hm(x.in),x.out?hm(x.out):'',Math.round(brMs(x,now)/6e4),(workMs(x,now)/36e5).toFixed(2),q(x.note||'')].join(',')).join('\n');
 }
 let tCsv='';
 /* shift editor (admin) */
 let seCur=null;
 function openSE(x){seCur=x;$('#seT').textContent=x?'แก้ไขเวลาทำงาน':'เพิ่มเวลาทำงาน';$('#seDel').hidden=!x;
   $('#seS').innerHTML=S.staff.map(u=>`<option value="${esc(u.id)}" ${x&&x.sid===u.id?'selected':''}>${esc(u.name)}${u.on?'':' (ปิดใช้งาน)'}</option>`).join('');
-  const d=x?new Date(x.in):new Date();$('#seD').value=ymd(d);$('#seI').value=x?hm(x.in):'09:00';$('#seO').value=x&&x.out?hm(x.out):(x?'':'17:00');$('#seN').value=x?.note||'';
+  const d=x?new Date(x.in):new Date();$('#seD').value=ymd(d);$('#seI').value=x?hm(x.in):'09:00';$('#seO').value=x&&x.out?hm(x.out):(x?'':'17:00');$('#seN').value=x?.note||'';$('#seB').value=x?Math.round(brMs(x,x.out||Date.now())/6e4):0;
   $('#se').classList.add('on');$('#seS').focus()}
 const closeSE=()=>$('#se').classList.remove('on');
 $('#seF').addEventListener('submit',e=>{e.preventDefault();const sid=$('#seS').value,u=S.staff.find(x=>x.id===sid);if(!u)return;
@@ -679,7 +718,8 @@ $('#seF').addEventListener('submit',e=>{e.preventDefault();const sid=$('#seS').v
   if(!tout){const op=openOf(sid);if(op&&(!seCur||op.id!==seCur.id)){toast(u.name+' มีกะที่ยังไม่ออกงานอยู่แล้ว',1);return}}
   const id=seCur?seCur.id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),key=sid+'_'+$('#seD').value.slice(0,7);
   if(seCur&&seCur.k!==key)editW(seCur.k,d=>{d.shifts=d.shifts.filter(x=>x.id!==id)});
-  editW(key,d=>{d.name=u.name;const rec={id,in:tin,out:tout,note:$('#seN').value.trim().slice(0,120),ed:Date.now(),edBy:me()?.name||''};const i=d.shifts.findIndex(x=>x.id===id);if(i>=0)d.shifts[i]=rec;else d.shifts.push(rec)});
+  editW(key,d=>{d.name=u.name;const rec={id,in:tin,out:tout,note:$('#seN').value.trim().slice(0,120),ed:Date.now(),edBy:me()?.name||'',br:seCur&&Array.isArray(seCur.br)?seCur.br:[]};
+    const bmin=Math.max(0,Math.min(600,Math.round(+$('#seB').value||0))),auto=seCur?Math.round(brMs({...seCur,bm:null},seCur.out||Date.now())/6e4):0;if(bmin!==auto)rec.bm=bmin;const i=d.shifts.findIndex(x=>x.id===id);if(i>=0)d.shifts[i]=rec;else d.shifts.push(rec)});
   closeSE();toast('บันทึกเวลาทำงานแล้ว')});
 $('#seX').addEventListener('click',closeSE);
 $('#seDel').addEventListener('click',async()=>{const x=seCur;if(!x)return;closeSE();if(await ask(`ลบเวลาทำงานของ ${x.name} วันที่ ${thd(new Date(x.in))}?`,'ลบ')){editW(x.k,d=>{d.shifts=d.shifts.filter(y=>y.id!==x.id)});toast('ลบแล้ว')}});
@@ -709,7 +749,7 @@ function applyRole(){const u=me();if(!u){if(!$('#lock').classList.contains('on')
 $('#who').addEventListener('click',lock);
 /* team admin */
 let stChain=Promise.resolve();
-function saveStaff(){LS.set('tt_staff',S.staff);if(S.db){const list=clone(S.staff);stChain=stChain.then(()=>S.db.doc('config/staff').set({list})).catch(()=>toast('บันทึกรายชื่อพนักงานไม่สำเร็จ',1))}applyRole()}
+function saveStaff(){LS.set('tt_staff',S.staff);if(S.db){const list=clone(S.staff);stChain=stChain.then(()=>S.db.doc('config/staff').set({list,fullH:S.fullH})).catch(()=>toast('บันทึกรายชื่อพนักงานไม่สำเร็จ',1))}applyRole()}
 const admins=()=>S.staff.filter(x=>x.on&&x.role==='admin');
 function renderTeam(){if(!isAdmin())return;showLast();
   const weak=S.staff.filter(x=>x.on&&DEF_STAFF.some(d=>d.id===x.id&&d.pin===x.pin));
@@ -718,24 +758,187 @@ function renderTeam(){if(!isAdmin())return;showLast();
     <input type="text" data-f="name" value="${esc(x.name)}" aria-label="ชื่อ" maxlength="40"><input type="text" data-f="pin" value="${esc(x.pin)}" inputmode="numeric" maxlength="4" aria-label="รหัส 4 หลัก" autocomplete="off">
     <input type="date" data-f="bd" value="${esc(x.bd)}" aria-label="วันเกิด">
     <select data-f="role" aria-label="สิทธิ์"><option value="staff" ${x.role==='staff'?'selected':''}>พนักงาน</option><option value="admin" ${x.role==='admin'?'selected':''}>ผู้ดูแล</option></select>
-    <div class="acts"><button class="sw ${x.on?'on':''}" data-a="on">${x.on?'ใช้งาน':'ปิดใช้งาน'}</button><button class="btn dan" data-a="del">ลบ</button></div><span class="mut" style="font-size:13px">${x.id===S.user?'(คุณ)':''}</span></div>`).join('');
+    <div class="acts"><button class="sw ${x.on?'on':''}" data-a="on">${x.on?'ใช้งาน':'ปิดใช้งาน'}</button><button class="btn dan" data-a="del">ลบ</button></div><span class="mut" style="font-size:13px">${x.id===S.user?'(คุณ)':''}</span>
+    <div class="sdet"><label>งาน %<input type="number" data-f="pct" min="0" max="100" step="5" value="${x.pct??''}" placeholder="–"></label>
+      <label>วันทำงานประจำ<span class="dchips">${[1,2,3,4,5,6,0].map(d=>`<button type="button" data-day="${d}" class="${x.days.includes(d)?'on':''}" aria-pressed="${x.days.includes(d)}">${TH_D[d]}</button>`).join('')}</span></label>
+      <label>เริ่มกะปกติ<input type="time" data-f="t0" value="${esc(x.t0)}"></label>
+      <label>ใบอนุญาตทำงาน<select data-f="permit">${PERMIT.map(p=>`<option value="${p[0]}" ${x.permit===p[0]?'selected':''}>${esc(p[1])}</option>`).join('')}</select></label>
+      <label>เริ่มงานวันที่<input type="date" data-f="start" value="${esc(x.start)}"></label>
+      <span class="mut" style="font-size:13px;padding-bottom:10px">${x.pct!=null?`≈ ${(x.pct*S.fullH/100).toFixed(1)} ชม./สัปดาห์${x.days.length?` · ${(x.pct*S.fullH/100/x.days.length).toFixed(1)} ชม./วัน`:''}`:''}</span></div></div>`).join('');
+  $('#fullH').value=S.fullH;
 }
 $('#stList').addEventListener('change',e=>{const r=e.target.closest('.srow'),f=e.target.dataset.f;if(!r||!f)return;const x=S.staff.find(y=>y.id===r.dataset.id);if(!x)return;const v=e.target.value.trim();
   if(f==='name'){if(!v){e.target.value=x.name;return}x.name=v.slice(0,40)}
   if(f==='bd'){x.bd=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:''}
+  if(f==='pct'){x.pct=v===''?null:Math.max(0,Math.min(100,Math.round(+v)||0))}
+  if(f==='t0'){if(/^\d{2}:\d{2}$/.test(v))x.t0=v}
+  if(f==='permit'){x.permit=PERMIT.some(p=>p[0]===v)?v:''}
+  if(f==='start'){x.start=/^\d{4}-\d{2}-\d{2}$/.test(v)?v:''}
   if(f==='pin'){if(!/^\d{4}$/.test(v)){toast('รหัสต้องเป็นตัวเลข 4 หลัก',1);e.target.value=x.pin;return}if(S.staff.some(y=>y!==x&&y.pin===v)){toast('รหัสนี้มีคนใช้แล้ว',1);e.target.value=x.pin;return}x.pin=v}
   if(f==='role'){if(v==='staff'&&x.role==='admin'&&admins().length<2){toast('ต้องมีผู้ดูแลอย่างน้อย 1 คน',1);e.target.value='admin';return}x.role=v}
   saveStaff();renderTeam();toast('บันทึกแล้ว')});
-$('#stList').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const x=S.staff.find(y=>y.id===b.closest('.srow').dataset.id);if(!x)return;
+$('#stList').addEventListener('click',async e=>{const dc=e.target.closest('button[data-day]');if(dc){const x=S.staff.find(y=>y.id===dc.closest('.srow').dataset.id);if(!x)return;const d=+dc.dataset.day;x.days=x.days.includes(d)?x.days.filter(y=>y!==d):[...x.days,d];saveStaff();renderTeam();return}
+  const b=e.target.closest('button[data-a]');if(!b)return;const x=S.staff.find(y=>y.id===b.closest('.srow').dataset.id);if(!x)return;
   const lastAdmin=x.role==='admin'&&x.on&&admins().length<2;
   if(b.dataset.a==='on'){if(x.on&&(lastAdmin||x.id===S.user)){toast(x.id===S.user?'ปิดใช้งานตัวเองไม่ได้':'ต้องมีผู้ดูแลอย่างน้อย 1 คน',1);return}x.on=!x.on}
   else{if(x.id===S.user||lastAdmin){toast(x.id===S.user?'ลบตัวเองไม่ได้':'ต้องมีผู้ดูแลอย่างน้อย 1 คน',1);return}
     if(!await ask(`ลบ ${x.name} ออกจากรายชื่อ? เวลาทำงานที่บันทึกไว้ยังอยู่ในรายงาน`,'ลบ'))return;S.staff=S.staff.filter(y=>y!==x)}
   saveStaff();renderTeam()});
+$('#fullH').addEventListener('change',e=>{const v=+e.target.value;if(!(v>=10&&v<=60)){toast('ใส่ได้ 10–60 ชั่วโมง',1);e.target.value=S.fullH;return}S.fullH=v;LS.set('tt_fullh',v);saveStaff();renderTeam();toast('บันทึกแล้ว')});
 $('#stAdd').addEventListener('click',()=>{if(S.staff.length>=40){toast('เพิ่มได้สูงสุด 40 คน',1);return}
   let p;do{p=String(1000+Math.floor(Math.random()*9000))}while(S.staff.some(y=>y.pin===p));
-  S.staff.push({id:'s'+Date.now().toString(36),name:'พนักงานใหม่',pin:p,role:'staff',on:true});saveStaff();renderTeam();
+  S.staff.push({id:'s'+Date.now().toString(36),name:'พนักงานใหม่',pin:p,role:'staff',on:true,bd:'',pct:null,days:[],permit:'',start:'',t0:'10:00'});saveStaff();renderTeam();
   const r=$$('#stList .srow');const inp=r[r.length-1].querySelector('input');inp.focus();inp.select();toast('เพิ่มแล้ว รหัส '+p+' – แก้ชื่อได้เลย')});
+
+/* ---------- PIN time clock: in / break / back / out ---------- */
+let pkA=null,pkPin='';
+const PK={in:'เข้างาน',bs:'เริ่มพัก',be:'จบพัก',out:'ออกงาน'};
+const pkDots=()=>{$('#pkDots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<pkPin.length?'f':''}"></i>`).join('')};
+function pkOpen(a){pkA=a;pkPin='';pkDots();$('#pkT').textContent=PK[a]+' · ใส่รหัสของคุณ';$('#pkMsg').textContent='';$('#pk').classList.add('on')}
+function pkClose(){$('#pk').classList.remove('on');pkA=null;pkPin=''}
+function punch(u,a){const now=Date.now(),op=openOf(u.id),sh=x=>x.shifts.find(y=>y.id===op.id);
+  if(a==='in'){if(op)return{err:`${u.name} เข้างานอยู่แล้ว ตั้งแต่ ${hm(op.in)}`};
+    editW(u.id+'_'+mon(new Date(now)),d=>{d.name=u.name;d.shifts.push({id:now.toString(36)+Math.random().toString(36).slice(2,5),in:now,out:null,br:[]})});return{ok:`✓ ${u.name} เข้างาน ${hm(now)}`}}
+  if(!op)return{err:`${u.name} ยังไม่ได้เข้างาน`};
+  if(a==='bs'){if(onBreak(op))return{err:`${u.name} พักอยู่แล้ว`};editW(op.k,d=>{const x=sh(d);if(x){x.br=Array.isArray(x.br)?x.br:[];x.br.push({s:now,e:null})}});return{ok:`☕ ${u.name} เริ่มพัก ${hm(now)}`}}
+  if(a==='be'){if(!onBreak(op))return{err:`${u.name} ไม่ได้พักอยู่`};const b0=op.br.find(y=>!y.e);editW(op.k,d=>{const x=sh(d),b=x&&x.br.find(y=>!y.e);if(b)b.e=now});return{ok:`↩ ${u.name} จบพัก ${hm(now)} · พัก ${Math.round((now-b0.s)/6e4)} นาที`}}
+  editW(op.k,d=>{const x=sh(d);if(x){(x.br||[]).forEach(b=>{if(!b.e)b.e=now});x.out=now}});
+  return{ok:`■ ${u.name} ออกงาน ${hm(now)} · วันนี้ทำงาน ${hrs(workMs({...op,out:now},now))}`}}
+function pkKey(k){if(!pkA)return;if(k==='c')pkPin='';else if(k==='b')pkPin=pkPin.slice(0,-1);else if(pkPin.length<4)pkPin+=k;pkDots();if(pkPin.length<4)return;
+  const u=S.staff.find(x=>x.on&&x.pin===pkPin);pkPin='';
+  if(!u){$('#pkMsg').textContent='รหัสไม่ถูกต้อง ลองอีกครั้ง';setTimeout(pkDots,250);return}
+  const r=punch(u,pkA);if(r.err){$('#pkMsg').textContent=r.err;setTimeout(pkDots,250);return}
+  pkClose();toast(r.ok);renderTime()}
+$('#pkPad').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)pkKey(b.dataset.k)});
+$('#pkX').addEventListener('click',pkClose);
+$('.kio').addEventListener('click',e=>{const b=e.target.closest('button[data-pk]');if(b)pkOpen(b.dataset.pk)});
+addEventListener('keydown',e=>{if(!pkA)return;if(/^\d$/.test(e.key))pkKey(e.key);else if(e.key==='Backspace')pkKey('b');else if(e.key==='Escape')pkClose()});
+
+/* ---------- work plan (week rota) ---------- */
+const t2m=t=>{const[h,m]=String(t).split(':').map(Number);return h*60+m}, m2t=m=>{m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
+const cellMin=c=>c?Math.max(0,(((t2m(c[1])-t2m(c[0]))+1440)%1440)-(+c[2]||0)):0;
+const sollH=u=>u&&u.pct!=null?u.pct*S.fullH/100:null;
+const h2=m=>(m/60).toFixed(2), sg=n=>(n>0?'+':'')+n.toFixed(2);
+const wkOf=ds=>ymd(range('week',ds)[0]);
+const isoWeek=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())),n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);return Math.ceil(((t-Date.UTC(t.getUTCFullYear(),0,1))/864e5+1)/7)};
+const deD=d=>pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear();
+/* legal minimum break by length of the working day (Swiss ArG Art. 15): >5.5 h 15 min, >7 h 30 min, >9 h 60 min */
+const minBreak=m=>m>540?60:m>420?30:m>330?15:0;
+function defShift(u){const so=sollH(u),n=u&&u.days&&u.days.length,m=so&&n?Math.max(60,Math.round(so*60/n/15)*15):240,b=minBreak(m),s=(u&&u.t0)||'10:00';return[s,m2t(t2m(s)+m+b),b]}
+function planData(){const[a,b]=range('week',S.pDate),wk=ymd(a),days=[...Array(7)].map((_,i)=>addD(a,i)),to=ymd(b);ensureW(wk);
+  const P=(S.plan[wk]&&S.plan[wk].cells)||{},now=Date.now(),act={};
+  for(const x of shiftsIn(wk,to)){const k=x.sid+'|'+ymd(new Date(x.in)),r=act[k]||(act[k]={ms:0,br:0,a:x.in,b:x.out||now,open:false});
+    r.ms+=workMs(x,now);r.br+=brMs(x,now);r.a=Math.min(r.a,x.in);r.b=Math.max(r.b,x.out||now);if(!x.out)r.open=true}
+  const setUp=S.staff.filter(u=>u.on&&(u.pct!=null||u.days.length)),ids=[...new Set([...(setUp.length?setUp:S.staff.filter(u=>u.on)).map(u=>u.id),...Object.keys(P).filter(k=>P[k]&&Object.keys(P[k]).length),...Object.keys(act).map(k=>k.split('|')[0])])];
+  const rows=ids.map(id=>{const u=S.staff.find(x=>x.id===id)||{id,name:(shiftsIn(wk,to).find(x=>x.sid===id)||{}).name||'(ลบแล้ว)',pct:null,days:[],permit:'',start:''};
+    const cells=days.map(d=>{const dk=ymd(d),c=(P[id]||{})[dk]||null;return{dk,dow:d.getDay(),c,pm:cellMin(c),ac:act[id+'|'+dk]||null}});
+    return{u,cells,pm:cells.reduce((t,c)=>t+c.pm,0),am:cells.reduce((t,c)=>t+(c.ac?c.ac.ms/6e4:0),0),so:sollH(u)}});
+  return{wk,a,b,days,rows,kw:isoWeek(a)}}
+function renderPlan(){if(S.view!=='plan')return;const D=planData(),adm=isAdmin(),td=today();
+  $('#pRange').textContent=`สัปดาห์ที่ ${D.kw} · ${thd(D.a)} – ${thd(D.b)}`;
+  $('#pHead').innerHTML=`<tr><th class="name">พนักงาน</th>${D.days.map(d=>`<th class="${ymd(d)===td?'td':''}">${TH_D[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}</th>`).join('')}<th class="num">ตามสัญญา</th><th class="num">ตามตาราง</th><th class="num">ทำจริง</th><th class="num">ต่าง</th></tr>`;
+  const rows=D.rows.filter(r=>adm||r.u.id===S.user);
+  $('#pBody').innerHTML=rows.map(r=>{const df=r.so!=null?r.am/60-r.so:null;
+    return `<tr><td class="name"><b>${esc(r.u.name)}</b><br><span class="mut" style="font-size:13px">${r.u.pct!=null?r.u.pct+'%':'– %'}${r.u.permit?' · '+esc(permOf(r.u.permit)[1]):''}</span></td>`
+    +r.cells.map(c=>{const wd=r.u.days&&r.u.days.includes(c.dow),inner=(c.c?`<b>${c.c[0]}–${c.c[1]}</b>${+c.c[2]?`<small>พัก ${+c.c[2]} น.</small>`:''}`:'<span class="mut">–</span>')
+      +(c.ac?`<small class="ac${c.ac.open?' op':''}">✓ ${hm(c.ac.a)}–${c.ac.open?'…':hm(c.ac.b)} · ${h2(c.ac.ms/6e4)} ชม.</small>`:'');
+      return `<td class="pc${wd?' wd':''}">${adm?`<button type="button" data-pu="${esc(r.u.id)}" data-pd="${c.dk}" aria-label="${esc(r.u.name)} ${c.dk}">${inner}</button>`:`<div>${inner}</div>`}</td>`}).join('')
+    +`<td class="num">${r.so!=null?r.so.toFixed(2):'–'}</td><td class="num">${h2(r.pm)}</td><td class="num"><b>${h2(r.am)}</b></td><td class="num ${df==null||Math.abs(df)<.05?'':df>0?'up':'dn'}">${df==null?'–':sg(df)}</td></tr>`}).join('')
+    +(adm&&rows.length>1?`<tr class="tot"><td>รวมตามตาราง</td>${D.days.map((d,i)=>`<td>${h2(rows.reduce((t,r)=>t+r.cells[i].pm,0))} ชม.</td>`).join('')}<td class="num">${rows.reduce((t,r)=>t+(r.so||0),0).toFixed(2)}</td><td class="num">${h2(rows.reduce((t,r)=>t+r.pm,0))}</td><td class="num">${h2(rows.reduce((t,r)=>t+r.am,0))}</td><td></td></tr>`:'')
+    ||'<tr><td colspan="12" class="empty">ยังไม่มีพนักงาน</td></tr>';
+}
+let pChain=Promise.resolve();
+function savePlan(wk){LS.set('tt_plan',S.plan);if(S.db){const v=clone(S.plan[wk]||{wk,cells:{}});pChain=pChain.then(()=>S.db.collection('plan').doc(wk).set(v)).catch(()=>toast('บันทึกตารางงานไม่สำเร็จ',1))}renderPlan()}
+function setCell(wk,sid,dk,v){const p=S.plan[wk]||(S.plan[wk]={wk,cells:{}});p.cells=p.cells||{};const r=p.cells[sid]||(p.cells[sid]={});if(v)r[dk]=v;else delete r[dk];if(!Object.keys(r).length)delete p.cells[sid]}
+let peC=null;
+function peHint(){const s=$('#peS').value,e=$('#peE').value,b=+$('#peB').value||0;if(!s||!e){$('#peH').textContent='';return}
+  const m=cellMin([s,e,b]),mb=minBreak(m+b);$('#peH').textContent=`ทำงาน ${h2(m)} ชม.`+(b<mb?` · ⚠️ ตามกฎหมายสวิส วันที่ทำงานยาวขนาดนี้ต้องพักอย่างน้อย ${mb} นาที`:'')}
+function openPE(sid,dk){const u=S.staff.find(x=>x.id===sid),wk=wkOf(dk),c=(((S.plan[wk]||{}).cells||{})[sid]||{})[dk],d=defShift(u);peC={sid,dk,wk};
+  $('#peT').textContent=(u?u.name:'')+' · '+thd(pd(dk));$('#peS').value=c?c[0]:d[0];$('#peE').value=c?c[1]:d[1];$('#peB').value=c?(+c[2]||0):d[2];$('#peDel').hidden=!c;peHint();$('#pe').classList.add('on');$('#peS').focus()}
+const closePE=()=>{$('#pe').classList.remove('on');peC=null};
+['#peS','#peE','#peB'].forEach(i=>$(i).addEventListener('input',peHint));
+$('#peF').addEventListener('submit',e=>{e.preventDefault();if(!peC)return;const s=$('#peS').value,en=$('#peE').value,b=Math.max(0,Math.min(240,Math.round(+$('#peB').value||0)));
+  if(!cellMin([s,en,b])){toast('เวลาเลิกต้องหลังเวลาเริ่ม',1);return}setCell(peC.wk,peC.sid,peC.dk,[s,en,b]);const wk=peC.wk;closePE();savePlan(wk)});
+$('#peDel').addEventListener('click',()=>{if(!peC)return;setCell(peC.wk,peC.sid,peC.dk,null);const wk=peC.wk;closePE();savePlan(wk)});
+$('#peX').addEventListener('click',closePE);
+$('#pe').addEventListener('click',e=>{if(e.target.id==='pe')closePE()});
+$('#pBody').addEventListener('click',e=>{const b=e.target.closest('button[data-pu]');if(b&&isAdmin())openPE(b.dataset.pu,b.dataset.pd)});
+$('#pPrev').addEventListener('click',()=>{S.pDate=shift('week',S.pDate,-1);renderPlan()});
+$('#pNext').addEventListener('click',()=>{S.pDate=shift('week',S.pDate,1);renderPlan()});
+$('#pNow').addEventListener('click',()=>{S.pDate=today();renderPlan()});
+$('#pAuto').addEventListener('click',async()=>{const D=planData(),todo=[];
+  for(const r of D.rows){const u=S.staff.find(x=>x.id===r.u.id);if(!u||!u.on||!u.days.length)continue;for(const c of r.cells)if(!c.c&&u.days.includes(c.dow))todo.push([u,c.dk])}
+  if(!todo.length){toast(S.staff.some(u=>u.on&&u.days.length)?'ช่องตามวันทำงานมีกะครบแล้ว':'ยังไม่ได้ตั้งวันทำงานประจำในหน้าทีม',1);return}
+  if(!await ask(`เติมกะ ${todo.length} ช่อง ตามวันทำงานประจำและ % งานของแต่ละคน? ช่องที่มีกะอยู่แล้วจะไม่ถูกแก้`,'เติม'))return;
+  for(const[u,dk]of todo)setCell(D.wk,u.id,dk,defShift(u));savePlan(D.wk);toast('เติมแล้ว '+todo.length+' ช่อง')});
+$('#pCopy').addEventListener('click',async()=>{const wk=wkOf(S.pDate),pw=ymd(addD(pd(wk),-7)),src=(S.plan[pw]||{}).cells;
+  if(!src||!Object.keys(src).length){toast('สัปดาห์ก่อนยังไม่มีตาราง',1);return}
+  const cur=(S.plan[wk]||{}).cells;if(cur&&Object.keys(cur).length&&!await ask('สัปดาห์นี้มีตารางอยู่แล้ว แทนที่ด้วยตารางของสัปดาห์ก่อน?','แทนที่'))return;
+  const cells={};for(const[sid,r]of Object.entries(src)){cells[sid]={};for(const[dk,v]of Object.entries(r))cells[sid][ymd(addD(pd(dk),7))]=v}
+  S.plan[wk]={wk,cells};savePlan(wk);toast('คัดลอกแล้ว')});
+$('#pClr').addEventListener('click',async()=>{const wk=wkOf(S.pDate);if(!await ask('ล้างตารางงานของสัปดาห์นี้ทั้งหมด? เวลาที่ลงจริงไม่ถูกลบ','ล้าง'))return;S.plan[wk]={wk,cells:{}};savePlan(wk)});
+$('#pCsv').addEventListener('click',async()=>{const D=planData(),q=v=>`"${String(v).replace(/"/g,'""')}"`,hd=['Name','Pensum %','Bewilligung','Soll h','Plan h','Ist h','Diff h',...D.days.flatMap(d=>[deD(d)+' Plan',deD(d)+' Ist'])];
+  const rows=D.rows.map(r=>[q(r.u.name),r.u.pct??'',permOf(r.u.permit)[2],r.so!=null?r.so.toFixed(2):'',h2(r.pm),h2(r.am),r.so!=null?(r.am/60-r.so).toFixed(2):'',
+    ...r.cells.flatMap(c=>[c.c?`${c.c[0]}-${c.c[1]}${+c.c[2]?' P'+c.c[2]:''}`:'',c.ac?`${hm(c.ac.a)}-${c.ac.open?'':hm(c.ac.b)} (${h2(c.ac.ms/6e4)})`:''])].join(','));
+  try{await navigator.clipboard.writeText(hd.join(',')+'\n'+rows.join('\n'));toast('คัดลอก CSV แล้ว – วางใน Excel/Numbers ได้')}catch(e){toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้',1)}});
+
+/* weekly report: drawn on canvas (Thai + German text), wrapped in an A4 landscape PDF */
+/* tiny PDF writer: one full-page JPEG per A4 landscape page (no outside library needed) */
+function jpgPdf(canv){const enc=new TextEncoder(),parts=[],offs=[];let len=0;const put=p=>{const b=typeof p==='string'?enc.encode(p):p;parts.push(b);len+=b.length};
+  const n=canv.length,W=841.89,H=595.28,obj=(i,body)=>{offs[i]=len;put(i+' 0 obj\n');body();put('\nendobj\n')};
+  put('%PDF-1.4\n%\xE2\xE3\n');
+  obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2,()=>put(`<< /Type /Pages /Count ${n} /Kids [${canv.map((_,i)=>(3+i*3)+' 0 R').join(' ')}] >>`));
+  canv.forEach((c,i)=>{const p=3+i*3,bin=atob(c.toDataURL('image/jpeg',.9).split(',')[1]),img=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)img[j]=bin.charCodeAt(j);
+    const cs=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    obj(p,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${p+2} 0 R >> >> /Contents ${p+1} 0 R >>`));
+    obj(p+1,()=>put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(p+2,()=>{put(`<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`);put(img);put('\nendstream')})});
+  const tot=3+n*3,x=len;put(`xref\n0 ${tot}\n0000000000 65535 f \n`+offs.slice(1,tot).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${tot} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'})}
+function drawReport(D,rows,pg,pages){const W=2339,H=1654,M=80,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  const T=(s,X,Y,f,col='#14211a',al='left')=>{x.font=f;x.fillStyle=col;x.textAlign=al;x.fillText(String(s),X,Y)};
+  const F=(w,px)=>`${w} ${px}px Sarabun, sans-serif`;
+  const shop=(S.shop.head||'').split('\n').map(v=>v.trim()).filter(Boolean).slice(0,2).join(' · ')||'THAI THAI – Authentic Thai Kitchen';
+  x.fillStyle='#145232';x.fillRect(0,0,W,14);
+  T('Arbeitszeiterfassung – Wochenrapport',M,100,F(600,52));
+  T('ตารางงานและเวลาทำงานจริงรายสัปดาห์',M,150,F(400,30),'#5e6b62');
+  T(`KW ${D.kw}  ·  ${deD(D.a)} – ${deD(D.b)}`,W-M,100,F(600,44),'#145232','right');
+  T(shop,W-M,150,F(400,28),'#5e6b62','right');
+  const cols=[{w:320,h:'Name · ชื่อ'},...D.days.map(d=>({w:176,h:['So','Mo','Di','Mi','Do','Fr','Sa'][d.getDay()]+' '+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'})),{w:118,h:'Soll h'},{w:118,h:'Plan h'},{w:118,h:'Ist h'},{w:118,h:'Diff h'},{w:157,h:'Visum MA'}];
+  let X=M;cols.forEach(cl=>{cl.x=X;X+=cl.w});const top=200,hh=64,rh=98;
+  x.fillStyle='#eef3ee';x.fillRect(M,top,X-M,hh);cols.forEach(cl=>T(cl.h,cl.x+10,top+42,F(600,26)));
+  rows.forEach((r,i)=>{const y=top+hh+i*rh;if(i%2){x.fillStyle='#fafaf6';x.fillRect(M,y,X-M,rh)}
+    T(r.u.name,cols[0].x+10,y+38,F(600,30));
+    T(`${r.u.pct!=null?r.u.pct+' %':'– %'} · Bew. ${permOf(r.u.permit)[2]}${r.u.start?' · ab '+deD(pd(r.u.start)):''}`,cols[0].x+10,y+76,F(400,22),'#5e6b62');
+    r.cells.forEach((cc,j)=>{const cl=cols[j+1];
+      T(cc.c?`${cc.c[0]}–${cc.c[1]}${+cc.c[2]?' P'+cc.c[2]:''}`:'–',cl.x+8,y+38,F(400,20),'#5e6b62');
+      if(cc.ac)T(`${hm(cc.ac.a)}–${cc.ac.open?'…':hm(cc.ac.b)} · ${h2(cc.ac.ms/6e4)}`,cl.x+8,y+76,F(600,20),'#145232')});
+    const n=cols.length,df=r.so!=null?r.am/60-r.so:null;
+    T(r.so!=null?r.so.toFixed(2):'–',cols[n-5].x+cols[n-5].w-10,y+56,F(400,27),'#14211a','right');
+    T(h2(r.pm),cols[n-4].x+cols[n-4].w-10,y+56,F(400,27),'#14211a','right');
+    T(h2(r.am),cols[n-3].x+cols[n-3].w-10,y+56,F(600,27),'#14211a','right');
+    T(df==null?'–':sg(df),cols[n-2].x+cols[n-2].w-10,y+56,F(600,27),df==null||Math.abs(df)<.05?'#14211a':df>0?'#8a6a12':'#b3261e','right')});
+  const bot=top+hh+rows.length*rh;x.strokeStyle='#cfd8cf';x.lineWidth=2;
+  for(let i=0;i<=rows.length+1;i++){const y=i===0?top:top+hh+(i-1)*rh;x.beginPath();x.moveTo(M,y);x.lineTo(X,y);x.stroke()}
+  cols.concat([{x:X}]).forEach(cl=>{x.beginPath();x.moveTo(cl.x,top);x.lineTo(cl.x,bot);x.stroke()});
+  let y=Math.max(bot+60,H-250);
+  T('Obere Zeile: Plan (Einsatzplan, P = Pause in Min.) · Untere Zeile, grün: Ist = erfasste Arbeitszeit (Stempeluhr), Pausen abgezogen, in Stunden.',M,y,F(400,24),'#5e6b62');
+  T(`Soll = Pensum × ${S.fullH} h pro Woche (100 %) · Diff = Ist − Soll · Bew. = Arbeitsbewilligung · บรรทัดบน = ตามตาราง · บรรทัดล่างสีเขียว = ทำจริง (หักพักแล้ว)`,M,y+36,F(400,24),'#5e6b62');
+  y+=120;x.strokeStyle='#14211a';x.lineWidth=2;
+  [['Arbeitgeber / นายจ้าง',M],['Ort, Datum / สถานที่ วันที่',M+900]].forEach(([l,X0])=>{x.beginPath();x.moveTo(X0,y);x.lineTo(X0+700,y);x.stroke();T(l,X0,y+34,F(400,24),'#5e6b62')});
+  const now=new Date();T(`Erstellt ${deD(now)} ${hm(now.getTime())} · Seite ${pg}/${pages}`,W-M,H-40,F(400,22),'#5e6b62','right');
+  return c}
+$('#pPdf').addEventListener('click',async()=>{const b=$('#pPdf');if(b.disabled)return;b.disabled=true;const old=b.textContent;b.textContent='กำลังสร้าง…';
+  try{const D=planData();if(!D.rows.length){toast('ยังไม่มีข้อมูลในสัปดาห์นี้',1);return}
+    try{await Promise.all([document.fonts.load('600 30px Sarabun'),document.fonts.load('400 30px Sarabun')])}catch(e){}
+    const per=11,pages=Math.ceil(D.rows.length/per),canv=[...Array(pages)].map((_,i)=>drawReport(D,D.rows.slice(i*per,i*per+per),i+1,pages));
+    const name=`Arbeitszeit_KW${pad(D.kw)}_${D.wk}`;
+    if(S.dl){await S.dl.save({filename:name+'.pdf',data:jpgPdf(canv)});toast('ดาวน์โหลดรายงานแล้ว')}
+    else toast('ดาวน์โหลดไม่ได้ในหน้านี้ – ใช้ปุ่ม “คัดลอก CSV” แทน',1)}
+  catch(e){console.warn(e);toast('สร้างรายงานไม่สำเร็จ',1)}finally{b.disabled=false;b.textContent=old}});
+setInterval(()=>{if(S.view==='plan'&&!$('#pe').classList.contains('on'))renderPlan()},60000);
 
 /* ---------- backup & restore ---------- */
 const bkMsg=t=>{$('#bkMsg').textContent=t};
@@ -751,7 +954,7 @@ async function buildBackup(){
   Object.assign(days,clone(S.mine));Object.assign(work,clone(S.wmine));
   if(!S.db){Object.assign(days,clone(S.docs));Object.assign(work,clone(S.work))}
   const n=Object.values(days).reduce((a,d)=>a+(d.orders||[]).length,0),w=Object.values(work).reduce((a,d)=>a+(d.shifts||[]).length,0);
-  return{data:{app:'thaithai-pos',v:1,created:new Date().toISOString(),days,work,menu:{items:S.menu,cats:S.cats,v:2},staff:{list:S.staff},shop:S.shop},n,w}}
+  return{data:{app:'thaithai-pos',v:1,created:new Date().toISOString(),days,work,menu:{items:S.menu,cats:S.cats,v:2},staff:{list:S.staff,fullH:S.fullH},plan:S.plan,shop:S.shop},n,w}}
 const bkName=()=>`thaithai-backup_${today()}.json`;
 function markBackup(){LS.set('tt_bk',Date.now());showLast()}
 function showLast(){const t=LS.get('tt_bk',0);$('#bkLast').textContent=t?`สำรองล่าสุดจากเครื่องนี้: ${thd(new Date(t))} ${hm(t)}`+(Date.now()-t>7*864e5?' – เกิน 7 วันแล้ว ควรสำรองใหม่':''):'ยังไม่เคยสำรองข้อมูลจากเครื่องนี้'}
@@ -788,7 +991,8 @@ $('#bkIn').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
     else{for(const[k,v]of days){const c=allDocs()[k];S.mine[k]={date:v.date,dev:String(v.dev||''),orders:mergeBy(c&&c.orders,v.orders)}}LS.set('tt_local',S.mine);
       for(const[k,v]of work){const c=allW()[k];S.wmine[k]={sid:String(v.sid||''),month:v.month,name:String(v.name||''),shifts:mergeBy(c&&c.shifts,v.shifts)}}LS.set('tt_wlocal',S.wmine)}
     if(menu&&menu.length){S.menu=menu;if(cats&&cats.length)S.cats=cats;saveMenu()}
-    if(staff&&staff.length){S.staff=staff;if(!me())S.user=null;saveStaff()}
+    if(staff&&staff.length){const fh=+(d.staff&&d.staff.fullH);if(fh>=10&&fh<=60){S.fullH=fh;LS.set('tt_fullh',fh)}S.staff=staff;if(!me())S.user=null;saveStaff()}
+    if(d.plan&&typeof d.plan==='object')for(const[wk,p]of Object.entries(d.plan))if(/^\d{4}-\d{2}-\d{2}$/.test(wk)&&p&&p.cells&&typeof p.cells==='object'){S.plan[wk]={wk,cells:p.cells};savePlan(wk)}
     if(d.shop&&typeof d.shop==='object'){S.shop=cleanShop(d.shop);fillShop();saveShop()}
     bkMsg(`กู้คืนเสร็จแล้ว: บิล ${n} ใบ · เวลาทำงาน ${w} รายการ`);toast('กู้คืนข้อมูลเสร็จแล้ว');render();if(S.view==='team')renderTeam()}
   catch(err){bkMsg('กู้คืนไม่สำเร็จบางส่วน'+(err&&err.code==='quota_exceeded'?' – พื้นที่เก็บข้อมูลเต็ม':'')+' – ข้อมูลที่กู้แล้วยังอยู่ ลองกดกู้คืนไฟล์เดิมอีกครั้งได้ ระบบจะไม่สร้างข้อมูลซ้ำ')}
@@ -797,10 +1001,10 @@ $('#bkIn').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
 /* ---------- routing & events ---------- */
 function render(){
   if(S.view==='pos'){renderMenuGrid();renderCart()}else $('#mbar').classList.add('hide');
-  if(S.view==='history')renderHistory();if(S.view==='summary')renderSummary();if(S.view==='time')renderTime();
+  if(S.view==='history')renderHistory();if(S.view==='summary')renderSummary();if(S.view==='time')renderTime();if(S.view==='plan')renderPlan();
 }
 const ADMIN_V=['summary','menu','team'];
-function route(){const v=location.hash.slice(1);S.view=['pos','history','summary','menu','time','team'].includes(v)&&(isAdmin()||!ADMIN_V.includes(v))?v:'pos';if(v&&v!==S.view)history.replaceState(null,'','#'+S.view);
+function route(){const v=location.hash.slice(1);S.view=['pos','history','summary','menu','time','plan','team'].includes(v)&&(isAdmin()||!ADMIN_V.includes(v))?v:'pos';if(v&&v!==S.view)history.replaceState(null,'','#'+S.view);
   $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+S.view));$$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===S.view));
   if(S.view==='menu')renderMenuAdmin();if(S.view==='team')renderTeam();render();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
