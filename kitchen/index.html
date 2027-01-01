@@ -22,9 +22,28 @@ header h1{font-size:20px;flex:1}
 header button{border:1px solid #ffffff66;border-radius:999px;padding:7px 14px;font-size:15px}
 header button.warn{background:var(--gold);color:#1d1603;border-color:var(--gold);font-weight:600}
 .test{background:#8a1c1c;color:#fff;text-align:center;font-size:13px;padding:4px}
-#tables{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:14px 16px 4px}
+#tables{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:14px 16px 4px}
 .tc{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;text-align:left}
 .tc.open{border-color:var(--g2)}
+.tc.wk{background:light-dark(#eef4fb,#142030)}
+.tc.wk.open{border-color:#2a7ab8}
+.oc.wk{border-left-color:#2a7ab8}
+.oc.wk.new{border-left-color:var(--red)}
+.oc .tag.w{background:#2a7ab8;color:#fff}
+.strip{margin:4px 16px 0;padding:10px 14px;border-radius:12px;background:var(--card);border:1px dashed #2a7ab8;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.strip b{font-family:Prompt,sans-serif;font-weight:600}
+.strip .q{background:var(--soft);border-radius:999px;padding:3px 10px;font-weight:600}
+#ready{margin:10px 16px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.rd{background:var(--g);color:#fff;border-radius:14px;padding:10px 14px;display:flex;gap:12px;align-items:center}
+.rd .no{font-family:Prompt,sans-serif;font-size:30px;font-weight:600;min-width:64px}
+.rd .tx{flex:1;min-width:0;font-size:14px;color:#e8f0ea}
+.rd .tx b{display:block;font-family:Prompt,sans-serif;font-size:18px;color:var(--gold)}
+.rd button{background:var(--gold);color:#1d1603;border-radius:10px;padding:10px 12px;font-family:Prompt,sans-serif;font-weight:600}
+.oc .ft button.lnk{background:none;color:var(--mut);padding:10px 6px;font-size:14px}
+.stp2{display:flex;align-items:center;gap:12px;margin:10px 0}
+.stp2 span{flex:1}
+.stp2 button{width:46px;height:46px;border-radius:12px;background:var(--soft);font-size:22px}
+.stp2 b{min-width:40px;text-align:center;font-family:Prompt,sans-serif;font-size:22px}
 .tc.new{border-color:var(--red);animation:pulse 1s infinite alternate}
 @keyframes pulse{to{box-shadow:0 0 0 5px color-mix(in srgb,var(--red) 35%,transparent)}}
 .tc h3{font-size:20px;display:flex;justify-content:space-between;align-items:baseline}
@@ -80,7 +99,8 @@ h4{margin:6px 16px 0;font-family:Prompt,sans-serif;font-weight:500;color:var(--m
 #start{position:fixed;inset:0;background:#000b;z-index:30;display:grid;place-items:center}
 #start button{background:var(--gold);color:#1d1603;font-family:Prompt,sans-serif;font-size:22px;padding:20px 30px;border-radius:18px}
 #err{display:none;margin:10px 16px 0;padding:10px 14px;border-radius:12px;background:var(--red);color:#fff}
-@media (max-width:760px){#tables{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:1000px){#tables{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){#tables{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -95,6 +115,8 @@ h4{margin:6px 16px 0;font-family:Prompt,sans-serif;font-weight:500;color:var(--m
 <div id="app" hidden>
   <div id="err"></div>
   <section id="tables"></section>
+  <section id="ready"></section>
+  <div class="strip" id="wait" hidden></div>
   <h4 id="hFeed"></h4>
   <section id="feed"></section>
 </div>
@@ -116,6 +138,15 @@ h4{margin:6px 16px 0;font-family:Prompt,sans-serif;font-weight:500;color:var(--m
   <div class="act"><button data-close>ปิดหน้าต่าง</button><button class="red" id="bClose">ปิดบิล / ลูกค้ากลับแล้ว</button></div>
 </div></div>
 
+<div class="sh" id="wset"><div class="in">
+  <button class="x" data-close>×</button>
+  <h2>🛍️ ตั้งค่าคิว Walk-in / สั่งกลับบ้าน</h2>
+  <div class="stp2"><span>รับคิวพร้อมกันได้สูงสุด<br><small style="color:var(--mut)">นับคิวที่ยังไม่คิดเงิน ถ้าเต็ม ลูกค้าต้องรอจนมีคิวว่าง</small></span><button data-wmax="-1">−</button><b id="wMax"></b><button data-wmax="1">+</button></div>
+  <div class="stp2"><span>โชว์บนจอพร้อมกัน<br><small style="color:var(--mut)">คิวที่เหลือขึ้นเป็นแถบ "รอคิว"</small></span><button data-wshow="-1">−</button><b id="wShow"></b><button data-wshow="1">+</button></div>
+  <p style="color:var(--mut);font-size:14px;margin:6px 0 0" id="wInfo"></p>
+  <div class="act"><button id="wReset">เริ่มนับคิวใหม่จาก 1</button><button class="pri" data-close>เสร็จ</button></div>
+</div></div>
+
 <div class="sh" id="sold"><div class="in">
   <button class="x" data-close>×</button>
   <h2>เมนูหมด</h2>
@@ -124,7 +155,7 @@ h4{margin:6px 16px 0;font-family:Prompt,sans-serif;font-weight:500;color:var(--m
 </div></div>
 
 <script type="module">
-import api, {TEST, TABLES, dayStart} from '../shared/backend.js';
+import api, {TEST, TABLES, dayStart, QDEF, today} from '../shared/backend.js';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const r2 = n => Math.round(n * 100) / 100;
@@ -133,7 +164,7 @@ const ago = t => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 
 const clock = t => new Date(t).toLocaleTimeString('de-CH', {hour:'2-digit', minute:'2-digit'});
 
 $('#test').hidden = !TEST;
-let orders = [], tables = {}, sold = [], MENU = null, seen = null, soundOn = false, ac = null, lock = null, subs = [], billT = 0;
+let Q = null, orders = [], tables = {}, sold = [], MENU = null, seen = null, soundOn = false, ac = null, lock = null, subs = [], billT = 0;
 
 // ---- sound
 function beep() {
@@ -148,10 +179,14 @@ function beep() {
 async function keepAwake() { try { if ('wakeLock' in navigator) lock = await navigator.wakeLock.request('screen') } catch {} }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && soundOn) keepAwake() });
 function startSound() { soundOn = true; ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); keepAwake(); $('#start').hidden = true; paintHead(); beep() }
-setInterval(() => { if (orders.some(o => o.st === 'new')) beep(); paint() }, 20000);   // keep ringing until someone taps "รับแล้ว"
+setInterval(() => { if (visible().some(o => o.st === 'new')) beep(); paint() }, 20000);   // keep ringing until someone taps "รับแล้ว"
 
 function paintHead() { const b = $('#bSound'); b.textContent = soundOn ? '🔔 เสียงเปิดอยู่' : '🔇 เปิดเสียง'; b.classList.toggle('warn', !soundOn) }
 const active = t => orders.filter(o => o.t === t && o.st !== 'paid' && o.st !== 'void');
+const walkins = () => orders.filter(o => o.t === 0 && (o.st === 'new' || o.st === 'ack' || o.st === 'ready'));
+const cooking = () => walkins().filter(o => o.st !== 'ready').sort((a, b) => a.q - b.q);
+// on screen: every table order, plus the first few walk-in tickets; mixed by the time they came in
+const visible = () => [...orders.filter(o => o.t > 0 && (o.st === 'new' || o.st === 'ack')), ...cooking().slice(0, (Q || QDEF).show)].sort((a, b) => a.at - b.at);
 const lineTxt = x => esc(x.th) + (x.v ? ' <b style="color:var(--g2)">(' + esc(x.v) + ')</b>' : '');
 
 function paint() {
@@ -161,17 +196,46 @@ function paint() {
       <div class="st">${op ? '🟢 เปิดรับออเดอร์' : '⚪ ปิดอยู่'}${a.length ? ' · ' + a.length + ' ครั้ง' : ''}</div>
       <div class="tot">${a.length ? chf(tot) : '&nbsp;'}</div>
       <div class="bs">${op ? `<button data-bill="${t}">ดูบิล</button>` : `<button class="pri" data-open="${t}">เปิดโต๊ะ</button>`}${op && !a.length ? `<button data-shut="${t}">ปิด</button>` : ''}</div></div>`;
-  }).join('');
-  const live = orders.filter(o => o.st === 'new' || o.st === 'ack').sort((a, b) => a.at - b.at);
+  }).join('') + wkCard();
+  const rd = walkins().filter(o => o.st === 'ready').sort((a, b) => a.q - b.q);
+  $('#ready').innerHTML = rd.map(o => `<div class="rd"><span class="no">#${o.q}</span><span class="tx"><b>พร้อมรับ · ${chf(o.total)}</b>${o.items.map(x => x.q + '× ' + esc(x.th) + (x.v ? ' (' + esc(x.v) + ')' : '')).join(', ')}</span><button data-paid="${esc(o.id)}">คิดเงินแล้ว ✓</button></div>`).join('');
+  const ck = cooking(), rest = ck.slice((Q || QDEF).show);
+  $('#wait').hidden = !rest.length;
+  $('#wait').innerHTML = `<b>🛍️ รอคิวอีก ${rest.length}</b>` + rest.map(o => `<span class="q">#${o.q}</span>`).join('') + '<span style="color:var(--mut);font-size:14px">จะขึ้นจอเมื่อคิวก่อนหน้าเสร็จ</span>';
+  const live = visible();
   $('#hFeed').textContent = live.length ? `กำลังทำ ${live.length} ออเดอร์ (เก่าสุดอยู่ซ้าย)` : '';
   $('#feed').innerHTML = live.map(o => {
     const n = o.items.reduce((s, x) => s + x.q, 0);
-    return `<article class="oc ${o.st}"><div class="hd"><h2>โต๊ะ ${o.t}</h2><span class="tag${o.st === 'ack' ? ' a' : ''}">${o.st === 'new' ? 'ใหม่!' : 'กำลังทำ'}</span><span class="tm">${clock(o.at)} · ${ago(o.at)}</span></div>
+    const W = o.t === 0;
+    return `<article class="oc ${o.st}${W ? ' wk' : ''}"><div class="hd"><h2>${W ? 'คิว #' + o.q : 'โต๊ะ ' + o.t}</h2>${W ? '<span class="tag w">🛍️ กลับบ้าน</span>' : ''}<span class="tag${o.st === 'ack' ? ' a' : ''}">${o.st === 'new' ? 'ใหม่!' : 'กำลังทำ'}</span><span class="tm">${clock(o.at)} · ${ago(o.at)}</span></div>
       <ul>${o.items.map(x => `<li><b>${x.q}×</b><span>${lineTxt(x)}<small>${esc(x.de)}${x.vde ? ' · ' + esc(x.vde) : ''}</small></span></li>`).join('')}</ul>
       ${o.note ? `<div class="nt">📝 ${esc(o.note)}</div>` : ''}
-      <div class="ft"><span class="sum">${n} จาน · ${chf(o.total)}</span>${o.st === 'new' ? `<button class="pri" data-ack="${esc(o.id)}">รับแล้ว</button>` : `<button class="pri" data-done="${esc(o.id)}">เสิร์ฟแล้ว ✓</button>`}</div></article>`;
+      <div class="ft"><span class="sum">${n} จาน · ${chf(o.total)}</span>${W ? `<button class="lnk" data-void="${esc(o.id)}">ยกเลิก</button>` : ''}${o.st === 'new' ? `<button class="pri" data-ack="${esc(o.id)}">รับแล้ว</button>` : W ? `<button class="pri" data-ready="${esc(o.id)}">เสร็จ เรียกลูกค้า 📣</button>` : `<button class="pri" data-done="${esc(o.id)}">เสิร์ฟแล้ว ✓</button>`}</div></article>`;
   }).join('') || '<div class="empty">ยังไม่มีออเดอร์ใหม่ ออเดอร์จากลูกค้าจะเด้งขึ้นตรงนี้</div>';
   if ($('#bill').classList.contains('on')) paintBill();
+}
+function wkCard() {
+  if (qErr) return `<div class="tc wk"><h3>🛍️ Walk-in<small>กลับบ้าน</small></h3><div class="st">⚠️ ยังใช้ไม่ได้: ต้องวางกฎ Firebase ชุดใหม่ก่อน</div></div>`;
+  const q = Q || QDEF, used = walkins().length;
+  return `<div class="tc wk${q.open ? ' open' : ''}${cooking().some(o => o.st === 'new') ? ' new' : ''}"><h3>🛍️ Walk-in<small>กลับบ้าน</small></h3>
+    <div class="st">${q.open ? (used >= q.max ? '🔴 คิวเต็ม' : '🟢 เปิดรับคิว') : '⚪ ปิดอยู่'} · ใช้ ${used}/${q.max}</div>
+    <div class="tot" style="font-size:14px">บนจอ ${q.show} · ล่าสุด #${q.n || 0}</div>
+    <div class="bs">${q.open ? '<button data-wk="0">ปิดรับ</button>' : '<button class="pri" data-wk="1">เปิดรับ</button>'}<button data-wset>⚙️</button></div></div>`;
+}
+function paintWset() { const q = Q || QDEF; $('#wMax').textContent = q.max; $('#wShow').textContent = q.show; const u = walkins().length;
+  $('#wInfo').textContent = `ตอนนี้ใช้อยู่ ${u} คิว · เลขล่าสุด #${q.n || 0}` + (u ? ' · เริ่มนับใหม่ได้เมื่อไม่มีคิวค้าง' : ''); $('#wReset').disabled = !!u }
+// keep the public queue doc in step with the real orders: the numbers waiting, the ones ready, and how many places are used
+let syncing = false, loaded = false, qErr = false;
+function syncQueue() {
+  if (!Q || !loaded || syncing) return;
+  const wk = walkins(), act = cooking().map(o => o.q), ready = wk.filter(o => o.st === 'ready').map(o => o.q).sort((a, b) => a - b);
+  let p = null;
+  if (!Q.exists) p = api.setQueue({...QDEF, day: today()});
+  else if (Q.day !== today() && !wk.length) p = api.setQueue({n: 0, fin: 0, last: '', day: today(), act: [], ready: []});
+  else if (JSON.stringify(act) !== JSON.stringify(Q.act) || JSON.stringify(ready) !== JSON.stringify(Q.ready)) p = api.setQueue({act, ready});
+  else if (Q.n - Q.fin !== wk.length && (!Q.last || orders.some(o => o.id === Q.last)))
+    p = api.fixQueue(q => q.n === Q.n ? {fin: q.n - wk.length} : null);
+  if (p) { syncing = true; let bad = false; p.catch(e => { bad = true; console.warn(e) }).finally(() => { syncing = false; setTimeout(syncQueue, bad ? 30000 : 50) }) }
 }
 function paintBill() {
   const a = active(billT), m = new Map;
@@ -201,6 +265,14 @@ document.addEventListener('click', e => {
   else if (d.bill) { billT = +d.bill; paintBill(); $('#bill').classList.add('on') }
   else if (d.ack) act(api.setOrder(d.ack, {st: 'ack'}));
   else if (d.done) act(api.setOrder(d.done, {st: 'done'}));
+  else if (d.ready) act(api.setOrder(d.ready, {st: 'ready'}));
+  else if (d.paid) act(api.setOrder(d.paid, {st: 'paid'}));
+  else if (d.void) { const o = orders.find(x => x.id === d.void); if (o && confirm(`ยกเลิกคิว #${o.q}? ลูกค้าจะเห็นว่าถูกยกเลิก`)) act(api.setOrder(d.void, {st: 'void'})) }
+  else if (d.wk) act(api.setQueue({open: d.wk === '1'}));
+  else if (t.hasAttribute('data-wset')) { paintWset(); $('#wset').classList.add('on') }
+  else if (d.wmax) { const q = Q || QDEF; act(api.setQueue({max: Math.max(1, Math.min(30, q.max + +d.wmax))})) }
+  else if (d.wshow) { const q = Q || QDEF; act(api.setQueue({show: Math.max(1, Math.min(15, q.show + +d.wshow))})) }
+  else if (t.id === 'wReset') { if (!walkins().length && confirm('เริ่มนับเลขคิวใหม่จาก 1?')) act(api.fixQueue(() => ({n: 0, fin: 0, last: '', day: today(), act: [], ready: []}))) }
   else if (t.id === 'bClose') {
     if (!confirm(`ปิดบิลโต๊ะ ${billT}? โต๊ะจะปิดรับออเดอร์`)) return;
     const ids = active(billT).map(o => o.id);
@@ -216,13 +288,14 @@ $('#login').addEventListener('submit', async e => {
 });
 
 function startWatching() {
-  subs.forEach(u => u && u()); subs = [];
+  subs.forEach(u => u && u()); subs = []; loaded = false;
   subs.push(api.watchOrders(dayStart(), list => {
     list.forEach(o => { o.t = +o.t; o.items = Array.isArray(o.items) ? o.items : [] });
     const fresh = seen && list.some(o => o.st === 'new' && !seen.has(o.id));
-    seen = new Set(list.map(o => o.id)); orders = list; $('#err').style.display = 'none';
-    paint(); if (fresh) beep();
+    seen = new Set(list.map(o => o.id)); orders = list; loaded = true; $('#err').style.display = 'none';
+    paint(); syncQueue(); if (fresh) beep();
   }, showErr));
+  subs.push(api.watchQueue(q => { Q = q; qErr = false; paint(); syncQueue(); if ($('#wset').classList.contains('on')) paintWset() }, e => { console.warn(e); qErr = true; paint() }));
   subs.push(api.watchTables(m => { tables = m; paint() }, showErr));
   subs.push(api.watchSoldout(ids => { sold = ids; paintSold() }, showErr));
 }

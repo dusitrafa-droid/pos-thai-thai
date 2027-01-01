@@ -10,23 +10,50 @@ service cloud.firestore {
       let p = /databases/$(database)/documents/tables/$(string(t));
       return exists(p) && get(p).data.open == true;
     }
+    function qPath() {
+      return /databases/$(database)/documents/queue/now;
+    }
+    function orderOk(d) {
+      return d.keys().hasOnly(['t','q','items','note','total','lang','st','at'])
+        && d.keys().hasAll(['t','items','note','total','st','at'])
+        && d.st == 'new'
+        && d.at == request.time
+        && d.items is list
+        && d.items.size() >= 1
+        && d.items.size() <= 40
+        && d.note is string
+        && d.note.size() <= 200
+        && d.total is number
+        && d.total <= 2000;
+    }
 
-    // Guests may only ADD an order, to a table that staff opened. They can never read orders.
     match /orders/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['t','items','note','total','lang','st','at'])
-        && request.resource.data.keys().hasAll(['t','items','note','total','st','at'])
-        && request.resource.data.t in [1, 2, 3, 4, 5]
-        && request.resource.data.st == 'new'
-        && request.resource.data.at == request.time
-        && request.resource.data.items is list
-        && request.resource.data.items.size() >= 1
-        && request.resource.data.items.size() <= 40
-        && request.resource.data.note is string
-        && request.resource.data.note.size() <= 200
-        && request.resource.data.total is number
-        && request.resource.data.total <= 2000
-        && tableOpen(request.resource.data.t);
-      allow read, update, delete: if isStaff();
+      // A table guest adds an order to a table staff opened.
+      // A walk-in guest adds an order together with the next queue number, in the same transaction.
+      allow create: if orderOk(request.resource.data) && (
+        (request.resource.data.t in [1, 2, 3, 4, 5]
+          && !('q' in request.resource.data)
+          && tableOpen(request.resource.data.t))
+        || (request.resource.data.t == 0
+          && request.resource.data.q is int
+          && get(qPath()).data.n == request.resource.data.q - 1
+          && getAfter(qPath()).data.n == request.resource.data.q
+          && getAfter(qPath()).data.last == id));
+      // A walk-in guest may follow their own ticket, by its secret id. Nobody else can list orders.
+      allow get: if isStaff() || resource.data.t == 0;
+      allow list, update, delete: if isStaff();
+    }
+    // The walk-in counter: guests may only take the next number, while open and not full.
+    match /queue/{qd} {
+      allow read: if true;
+      allow create, delete: if isStaff();
+      allow update: if isStaff() || (qd == 'now'
+        && resource.data.open == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'last'])
+        && request.resource.data.n == resource.data.n + 1
+        && request.resource.data.n - resource.data.fin <= resource.data.max
+        && existsAfter(/databases/$(database)/documents/orders/$(request.resource.data.last))
+        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.last)).data.q == request.resource.data.n);
     }
     // Table open/closed and the sold-out list: everyone reads, only staff change.
     match /tables/{t} {

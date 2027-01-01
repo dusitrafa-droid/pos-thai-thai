@@ -78,6 +78,20 @@ textarea{width:100%;margin-top:12px;border:1px solid var(--line);border-radius:1
 .ok .ic{font-size:54px}
 .bad{padding:40px 20px;text-align:center}
 .test{background:#8a1c1c;color:#fff;text-align:center;font-size:13px;padding:4px}
+#tk{margin:10px 12px 0;display:flex;flex-direction:column;gap:8px}
+.tk{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:10px 14px}
+.tk .no{font-family:Prompt,sans-serif;font-size:30px;font-weight:600;min-width:74px;text-align:center;line-height:1}
+.tk .no small{display:block;font-size:11.5px;font-weight:500;color:var(--mut);font-family:Sarabun,sans-serif}
+.tk .tx{flex:1;min-width:0}
+.tk .tx b{display:block;font-family:Prompt,sans-serif;font-weight:600}
+.tk .tx span{color:var(--mut);font-size:14px}
+.tk.ack{border-color:var(--g2)}
+.tk.ready{border-color:var(--g2);background:var(--g);color:#fff;animation:rdy 1s infinite alternate}
+.tk.ready .tx span,.tk.ready .no small{color:#e8d79c}
+.tk.void{border-color:var(--red)}
+.tk .x{font-size:22px;color:var(--mut);padding:0 4px}
+@keyframes rdy{to{box-shadow:0 0 0 5px #c49a2c88}}
+.bigno{font-family:Prompt,sans-serif;font-size:76px;font-weight:600;line-height:1;margin:6px 0 2px;color:var(--g2)}
 </style>
 </head>
 <body>
@@ -89,6 +103,7 @@ textarea{width:100%;margin-top:12px;border:1px solid var(--line);border-radius:1
   <span class="tb" id="tbl"></span>
 </header>
 <div id="msg"></div>
+<div id="tk"></div>
 <nav id="cats"></nav>
 <main id="grid"></main>
 <div id="bar"><button id="openCart"><span class="c" id="bc">0</span><span id="bl"></span><span class="t" id="bt"></span></button></div>
@@ -112,6 +127,7 @@ textarea{width:100%;margin-top:12px;border:1px solid var(--line);border-radius:1
 
 <div class="sh" id="done"><div class="in ok">
   <div class="ic">✅</div>
+  <div class="bigno" id="dNo" hidden></div>
   <h2 id="dT"></h2>
   <p class="hint" id="dH"></p>
   <div id="dL" style="text-align:left"></div>
@@ -120,11 +136,11 @@ textarea{width:100%;margin-top:12px;border:1px solid var(--line);border-radius:1
 <div id="toast"></div>
 
 <script type="module">
-import api, {TEST, TABLES} from '../shared/backend.js';
+import api, {TEST, TABLES, QDEF} from '../shared/backend.js';
 
 const T = {
-  de:{sub:'Authentic Thai Kitchen',tbl:'Tisch',lang:'ไทย',add:'Hinzufügen',from:'ab',cart:'Warenkorb',your:'Ihre Bestellung',note:'Bemerkung (z. B. nicht scharf, ohne Koriander)',total:'Total',send:'Bestellung senden',sending:'Wird gesendet …',hint:'Bezahlt wird am Schluss beim Personal.',sold:'Ausverkauft',closed:'Die Bestellung für diesen Tisch ist noch nicht freigegeben. Bitte kurz das Personal rufen.',closedSend:'Dieser Tisch ist noch nicht freigegeben. Bitte das Personal rufen.',fail:'Senden hat nicht geklappt. Bitte nochmals versuchen oder das Personal rufen.',thanks:'Danke! Ihre Bestellung ist in der Küche.',thanksH:'Sie können jederzeit weiter bestellen.',more:'Weiter bestellen',added:'Hinzugefügt',pick:'Bitte wählen',bad:'Dieser QR-Code ist ungültig. Bitte das Personal fragen.',wait:'Bitte einen Moment warten …',sent:'Bereits bestellt',test:'TESTMODUS – Bestellungen bleiben nur in diesem Browser'},
-  th:{sub:'อาหารไทยแท้',tbl:'โต๊ะ',lang:'DE',add:'ใส่ตะกร้า',from:'เริ่ม',cart:'ตะกร้า',your:'รายการที่สั่ง',note:'หมายเหตุ (เช่น ไม่เผ็ด ไม่ใส่ผักชี)',total:'รวม',send:'ส่งออเดอร์',sending:'กำลังส่ง …',hint:'ชำระเงินกับพนักงานตอนท้าย',sold:'หมด',closed:'โต๊ะนี้ยังไม่เปิดรับออเดอร์ กรุณาเรียกพนักงาน',closedSend:'โต๊ะนี้ยังไม่เปิดรับออเดอร์ กรุณาเรียกพนักงาน',fail:'ส่งไม่สำเร็จ ลองอีกครั้งหรือเรียกพนักงาน',thanks:'ขอบคุณครับ ออเดอร์ส่งเข้าครัวแล้ว',thanksH:'สั่งเพิ่มได้ตลอดเวลา',more:'สั่งเพิ่ม',added:'ใส่ตะกร้าแล้ว',pick:'กรุณาเลือก',bad:'QR นี้ไม่ถูกต้อง กรุณาถามพนักงาน',wait:'รอสักครู่ …',sent:'สั่งไปแล้ว',test:'โหมดทดสอบ – ออเดอร์อยู่ในเบราว์เซอร์นี้เท่านั้น'}
+  de:{sub:'Authentic Thai Kitchen',tbl:'Tisch',lang:'ไทย',add:'Hinzufügen',from:'ab',cart:'Warenkorb',your:'Ihre Bestellung',note:'Bemerkung (z. B. nicht scharf, ohne Koriander)',total:'Total',send:'Bestellung senden',sending:'Wird gesendet …',hint:'Bezahlt wird am Schluss beim Personal.',sold:'Ausverkauft',closed:'Die Bestellung für diesen Tisch ist noch nicht freigegeben. Bitte kurz das Personal rufen.',closedSend:'Dieser Tisch ist noch nicht freigegeben. Bitte das Personal rufen.',fail:'Senden hat nicht geklappt. Bitte nochmals versuchen oder das Personal rufen.',thanks:'Danke! Ihre Bestellung ist in der Küche.',thanksH:'Sie können jederzeit weiter bestellen.',more:'Weiter bestellen',added:'Hinzugefügt',pick:'Bitte wählen',bad:'Dieser QR-Code ist ungültig. Bitte das Personal fragen.',wait:'Bitte einen Moment warten …',sent:'Bereits bestellt',test:'TESTMODUS – Bestellungen bleiben nur in diesem Browser',walk:'Take-away',wClosed:'Bestellen zum Mitnehmen ist gerade nicht möglich. Bitte an der Theke bestellen.',wFull:'Alle Plätze in der Warteschlange sind besetzt ({n}/{m}). Bitte einen Moment warten – sobald ein Platz frei wird, können Sie hier bestellen.',wHint:'Bezahlt wird bei der Abholung an der Theke.',wThanks:'Danke! Ihre Nummer:',wThanksH:'Behalten Sie diese Seite offen. Wir melden uns hier, sobald Ihr Essen bereit ist.',no:'Nummer',sNew:'In der Warteschlange',sAck:'Wird zubereitet',sReady:'Bereit! Bitte an der Theke abholen',sVoid:'Storniert – bitte das Personal fragen',ahead:'Vor Ihnen: {n}',first:'Sie sind als Nächstes dran',sAckH:'Gleich fertig …',sReadyH:'Bezahlung an der Theke'},
+  th:{sub:'อาหารไทยแท้',tbl:'โต๊ะ',lang:'DE',add:'ใส่ตะกร้า',from:'เริ่ม',cart:'ตะกร้า',your:'รายการที่สั่ง',note:'หมายเหตุ (เช่น ไม่เผ็ด ไม่ใส่ผักชี)',total:'รวม',send:'ส่งออเดอร์',sending:'กำลังส่ง …',hint:'ชำระเงินกับพนักงานตอนท้าย',sold:'หมด',closed:'โต๊ะนี้ยังไม่เปิดรับออเดอร์ กรุณาเรียกพนักงาน',closedSend:'โต๊ะนี้ยังไม่เปิดรับออเดอร์ กรุณาเรียกพนักงาน',fail:'ส่งไม่สำเร็จ ลองอีกครั้งหรือเรียกพนักงาน',thanks:'ขอบคุณครับ ออเดอร์ส่งเข้าครัวแล้ว',thanksH:'สั่งเพิ่มได้ตลอดเวลา',more:'สั่งเพิ่ม',added:'ใส่ตะกร้าแล้ว',pick:'กรุณาเลือก',bad:'QR นี้ไม่ถูกต้อง กรุณาถามพนักงาน',wait:'รอสักครู่ …',sent:'สั่งไปแล้ว',test:'โหมดทดสอบ – ออเดอร์อยู่ในเบราว์เซอร์นี้เท่านั้น',walk:'สั่งกลับบ้าน',wClosed:'ตอนนี้ยังไม่เปิดรับสั่งกลับบ้านทางมือถือ กรุณาสั่งที่เคาน์เตอร์',wFull:'คิวเต็มแล้ว ({n}/{m}) กรุณารอสักครู่ เมื่อมีคิวว่างจะสั่งได้ทันทีในหน้านี้',wHint:'ชำระเงินที่เคาน์เตอร์ตอนรับอาหาร',wThanks:'ขอบคุณครับ เลขคิวของคุณ:',wThanksH:'เปิดหน้านี้ไว้ อาหารเสร็จเมื่อไหร่จะแจ้งตรงนี้',no:'คิว',sNew:'รอคิว',sAck:'กำลังทำ',sReady:'เสร็จแล้ว! รับที่เคาน์เตอร์ได้เลย',sVoid:'ยกเลิกแล้ว – กรุณาถามพนักงาน',ahead:'ก่อนหน้าคุณ {n} คิว',first:'คิวถัดไปคือคุณ',sAckH:'อีกสักครู่ …',sReadyH:'ชำระเงินที่เคาน์เตอร์'}
 };
 const CAT_DE = {side:'Reis & Nudeln',sig:'Spezialitäten',bkf:'Frühstück',isan:'Isaan-Küche',salad:'Salate & Larb',rice:'Reis',grill:'Frittiert & Grill',noodle:'Nudeln',soup:'Currys & Suppen',dessert:'Desserts',drink:'Getränke',other:'Weiteres'};
 const OPT_DE = {'เนื้อ':'Fleisch','ไก่':'Poulet','หมู':'Schwein','กุ้ง':'Crevetten','เต้าหู้':'Tofu','ผัก':'Gemüse','ชุด':'Set','เดี่ยว':'Einzeln','กับกาแฟ':'mit Kaffee','ขนาด':'Grösse','เล็ก':'Klein','ใหญ่':'Gross','ปลา':'Fisch','เส้น':'Nudeln','เส้นเล็ก':'Schmale Reisnudeln','เส้นใหญ่':'Breite Reisnudeln','เส้นหมี่':'Feine Reisnudeln','วุ้นเส้น':'Glasnudeln','บะหมี่':'Eiernudeln'};
@@ -144,8 +160,12 @@ const parseO = t => String(t || '').split('|').map(g => { let n = '', b = g; con
 
 let L = localStorage.getItem('qr_lang2') || 'de';   // guests in Switzerland: German first, Thai on request
 const tr = k => T[L][k];
-const tNo = +new URLSearchParams(location.search).get('t');
-const valid = TABLES.some(([n]) => n === tNo);
+const tQ = new URLSearchParams(location.search).get('t');
+const WALK = tQ === '0' || tQ === 'w';
+const tNo = WALK ? 0 : +tQ;
+const valid = WALK || TABLES.some(([n]) => n === tNo);
+let Q = {...QDEF}, tickets = [], tkSubs = {};
+const TK_KEY = 'qr_tickets';
 let MENU = {items: [], cats: []}, cat = null, cart = [], sold = new Set, open = false, busy = false, lastSent = 0;
 const SENT_KEY = 'qr_sent_' + tNo;
 
@@ -161,9 +181,11 @@ function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('o
 function paintStatic() {
   document.documentElement.lang = L;
   $('#sub').textContent = tr('sub'); $('#lang').textContent = tr('lang');
-  $('#tbl').textContent = tr('tbl') + ' ' + tNo;
+  $('#tbl').textContent = WALK ? '🛍️ ' + tr('walk') : tr('tbl') + ' ' + tNo;
   $('#test').hidden = !TEST; $('#test').textContent = tr('test');
-  const m = $('#msg'); m.style.display = valid && !open ? 'block' : 'none'; m.textContent = tr('closed');
+  const m = $('#msg'); m.style.display = valid && !open ? 'block' : 'none';
+  m.textContent = !WALK ? tr('closed') : !Q.open ? tr('wClosed') : tr('wFull').replace('{n}', Q.n - Q.fin).replace('{m}', Q.max);
+  paintTickets();
 }
 function paintCats() {
   $('#cats').innerHTML = MENU.cats.map(c => `<button data-c="${esc(c[0])}" class="${c[0] === cat ? 'on' : ''}">${esc(catName(c))}</button>`).join('');
@@ -209,11 +231,11 @@ function addLine(m, v, q) {
 
 // ---- cart
 function paintCart() {
-  $('#cT').textContent = tr('your') + ' · ' + tr('tbl') + ' ' + tNo;
+  $('#cT').textContent = tr('your') + ' · ' + (WALK ? tr('walk') : tr('tbl') + ' ' + tNo);
   $('#cL').innerHTML = cart.map((l, i) => `<div class="ln"><div class="l">${esc(lineName(l))}<small>${esc(lineName(l, true))} · ${chf(l.p)}</small></div><div class="stp"><button data-l="${i}" data-d="-1">−</button><span>${l.q}</span><button data-l="${i}" data-d="1">+</button></div><span class="p">${chf(r2(l.p * l.q))}</span></div>`).join('');
   $('#note').placeholder = tr('note');
   $('#cS').textContent = tr('total'); $('#cTot').textContent = chf(r2(cart.reduce((a, l) => a + l.q * l.p, 0)));
-  $('#cH').textContent = open ? tr('hint') : tr('closedSend');
+  $('#cH').textContent = !open ? $('#msg').textContent : WALK ? tr('wHint') : tr('hint');
   const s = $('#send'); s.disabled = busy || !cart.length || !open; s.textContent = busy ? tr('sending') : tr('send');
 }
 async function send() {
@@ -221,22 +243,57 @@ async function send() {
   if (Date.now() - lastSent < 8000) { toast(tr('wait')); return }
   busy = true; paintCart();
   const items = cart.map(l => ({id: l.m.id, th: l.m.th, de: l.m.de || '', v: l.v.map(x => x[1]).join(', '), vde: l.v.map(x => optDe(x[0], x[1])).join(', '), p: l.p, q: l.q}));
-  const order = {t: tNo, items, note: $('#note').value.trim().slice(0, 200), total: r2(items.reduce((a, x) => a + x.p * x.q, 0)), lang: L};
+  const order = {...(WALK ? {} : {t: tNo}), items, note: $('#note').value.trim().slice(0, 200), total: r2(items.reduce((a, x) => a + x.p * x.q, 0)), lang: L};
   try {
-    await api.addOrder(order);
+    const tk = WALK ? await api.addWalkin(order) : (await api.addOrder(order), null);
     lastSent = Date.now();
+    if (tk) { tickets.push({id: tk.id, q: tk.q, at: Date.now()}); saveTickets(); followTickets(); unlockBeep() }
     const prev = JSON.parse(sessionStorage.getItem(SENT_KEY) || '[]'); prev.push({at: Date.now(), items}); sessionStorage.setItem(SENT_KEY, JSON.stringify(prev.slice(-20)));
     const sentLines = cart.map(l => `<div class="ln"><div class="l">${l.q}× ${esc(lineName(l))}<small>${esc(lineName(l, true))}</small></div><span class="p">${chf(r2(l.p * l.q))}</span></div>`).join('');
     cart = []; $('#note').value = '';
     $('#cart').classList.remove('on');
-    $('#dT').textContent = tr('thanks'); $('#dH').textContent = tr('thanksH') + ' ' + tr('hint'); $('#dOk').textContent = tr('more');
+    $('#dNo').hidden = !tk; if (tk) $('#dNo').textContent = '#' + tk.q;
+    $('#dT').textContent = tk ? tr('wThanks') : tr('thanks'); $('#dH').textContent = tk ? tr('wThanksH') + ' ' + tr('wHint') : tr('thanksH') + ' ' + tr('hint'); $('#dOk').textContent = tk ? 'OK' : tr('more');
+    $('#done .ic').hidden = !!tk;
     $('#dL').innerHTML = sentLines;
     $('#done').classList.add('on');
   } catch (e) {
     console.warn(e);
-    toast(e && e.code === 'permission-denied' ? tr('closedSend') : tr('fail'));
+    toast(e && (e.code === 'q-full' || e.code === 'q-closed') ? $('#msg').textContent : e && e.code === 'permission-denied' ? (WALK ? tr('fail') : tr('closedSend')) : tr('fail'));
   } finally { busy = false; paintGrid(); paintBar(); if ($('#cart').classList.contains('on')) paintCart() }
 }
+
+// ---- walk-in tickets: the guest's own queue numbers, followed live until paid
+function loadTickets() { try { tickets = JSON.parse(localStorage.getItem(TK_KEY) || '[]').filter(x => x && x.id && Date.now() - x.at < 12 * 3600e3) } catch { tickets = [] } }
+function saveTickets() { localStorage.setItem(TK_KEY, JSON.stringify(tickets.map(({id, q, at}) => ({id, q, at})))) }
+function followTickets() {
+  for (const id in tkSubs) if (!tickets.some(x => x.id === id)) { tkSubs[id] && tkSubs[id](); delete tkSubs[id] }
+  tickets.forEach(tk => { if (tkSubs[tk.id]) return;
+    tkSubs[tk.id] = api.watchMyOrder(tk.id, o => {
+      const was = tk.st; tk.st = o ? o.st : 'gone';
+      if (tk.st === 'paid' || tk.st === 'gone') { tickets = tickets.filter(x => x !== tk); saveTickets(); followTickets() }
+      if (tk.st === 'ready' && was && was !== 'ready') ringReady();
+      paintTickets();
+    }, e => console.warn(e)) });
+  paintTickets();
+}
+function paintTickets() {
+  const el = $('#tk'); if (!el) return;
+  el.innerHTML = tickets.filter(x => x.st).map(x => {
+    const ahead = (Q.act || []).filter(n => n < x.q).length;
+    const [b, sp] = x.st === 'ready' ? [tr('sReady'), tr('sReadyH')] : x.st === 'ack' ? [tr('sAck'), tr('sAckH')] : x.st === 'void' ? [tr('sVoid'), ''] : [tr('sNew'), ahead ? tr('ahead').replace('{n}', ahead) : tr('first')];
+    return `<div class="tk ${esc(x.st)}"><div class="no"><small>${esc(tr('no'))}</small>#${x.q}</div><div class="tx"><b>${esc(b)}</b><span>${esc(sp)}</span></div>${x.st === 'void' ? `<button class="x" data-tkx="${esc(x.id)}">×</button>` : ''}</div>`;
+  }).join('');
+}
+let actx = null;
+function unlockBeep() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume() } catch {} }
+function ringReady() {
+  try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 500]) } catch {}
+  try { if (!actx) return; [0, .25, .5].forEach((d, i) => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = [660, 880, 1320][i];
+    g.gain.setValueAtTime(.0001, actx.currentTime + d); g.gain.exponentialRampToValueAtTime(.4, actx.currentTime + d + .02); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + d + .22);
+    o.connect(g).connect(actx.destination); o.start(actx.currentTime + d); o.stop(actx.currentTime + d + .25) }) } catch {}
+}
+document.addEventListener('pointerdown', unlockBeep, {once: true});
 
 // ---- events
 document.addEventListener('click', e => {
@@ -250,6 +307,7 @@ document.addEventListener('click', e => {
   if (t.id === 'oOk') { if (!cur.ch.every(x => x >= 0)) return; addLine(cur.m, cur.gs.map((g, i) => [g.n, g.o[cur.ch[i]][0], g.o[cur.ch[i]][1]]), cur.q); $('#opt').classList.remove('on'); toast(tr('added')); return }
   if (t.dataset.l) { const l = cart[+t.dataset.l]; l.q += +t.dataset.d; if (l.q <= 0) cart.splice(+t.dataset.l, 1); else l.q = Math.min(20, l.q); paintCart(); paintGrid(); paintBar(); if (!cart.length) $('#cart').classList.remove('on'); return }
   if (t.id === 'openCart') { paintCart(); $('#cart').classList.add('on'); return }
+  if (t.dataset.tkx) { tickets = tickets.filter(x => x.id !== t.dataset.tkx); saveTickets(); followTickets(); return }
   if (t.id === 'send') send();
 });
 
@@ -262,7 +320,8 @@ if (!valid) {
   const r = await fetch('../shared/menu.json', {cache: 'no-cache'}); MENU = await r.json();
   cat = MENU.cats[0] && MENU.cats[0][0];
   paintAll();
-  api.watchTables(m => { open = !!(m[tNo] && m[tNo].open); paintStatic(); if ($('#cart').classList.contains('on')) paintCart() }, e => console.warn(e));
+  if (WALK) { api.watchQueue(q => { Q = q; open = q.open && q.n - q.fin < q.max; paintStatic(); if ($('#cart').classList.contains('on')) paintCart() }, e => console.warn(e)); loadTickets(); followTickets() }
+  else api.watchTables(m => { open = !!(m[tNo] && m[tNo].open); paintStatic(); if ($('#cart').classList.contains('on')) paintCart() }, e => console.warn(e));
   api.watchSoldout(ids => { sold = new Set(ids); cart = cart.filter(l => !sold.has(l.m.id)); paintGrid(); paintBar() }, e => console.warn(e));
 }
 </script>
